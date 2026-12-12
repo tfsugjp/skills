@@ -1,12 +1,18 @@
 {
   "name": "dotnet-azure-lessons",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Checkable rules for .NET, Azure, and PowerShell work by phase, plus macOS and agent-sandbox situations, learned from past corrections, with a read-only reviewer agent.",
   "author": {
     "name": "Team Foundation Users Japan"
   },
   "license": "MIT",
-  "keywords": ["dotnet", "azure", "powershell", "review", "lessons-learned"],
+  "keywords": [
+    "dotnet",
+    "azure",
+    "powershell",
+    "review",
+    "lessons-learned"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": ".NET / Azure Lessons",
@@ -14,7 +20,9 @@
     "longDescription": "Skills for design, coding, Visual Studio Remote UI, PowerShell, debugging, testing, documentation, CI/CD, PR/issue handling, .NET development on macOS, and agent sandbox troubleshooting. Every rule has a check and a reason learned from past corrections. Includes a read-only reviewer agent.",
     "developerName": "Team Foundation Users Japan",
     "category": "Developer Tools",
-    "capabilities": ["Read"],
+    "capabilities": [
+      "Read"
+    ],
     "defaultPrompt": [
       "Review this .NET change against the lessons checks before I report it done.",
       "Check this GitHub Actions workflow for secrets exposed to pull requests.",

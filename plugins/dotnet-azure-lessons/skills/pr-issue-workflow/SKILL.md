@@ -18,6 +18,8 @@ Use these checks for the requested part of a pull request or issue lifecycle. Ex
 
 ## Rules
 
+Use `github-work-tracking` or `azure-devops-work-tracking` for per-task commits, manual and automated checks, and evidence comments. Maintain `task.md` only on explicit request. Keep source with tests, stack design and documentation separately, and verify each layer's tracking link.
+
 ### 1. Revalidate review findings against the current PR head
 
 - **Rule:** Before publishing findings from an earlier review, read the reviewed and current head commits, compare their diff, and check current comments for existing coverage. Refresh or drop findings that no longer apply. Immediately before posting, re-read the PR head; if it changed since the comparison, reassess affected findings and attach the review only to the head actually checked. When addressing review threads, verify each relevant unresolved inline thread against current code. Prepare a reply with the fix or reason; post it only when authorized. Resolve only when addressed and the requested workflow authorizes resolution. Report summary reviews separately from inline threads because they do not necessarily have a resolvable thread.

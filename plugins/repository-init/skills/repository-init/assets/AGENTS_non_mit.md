@@ -2,7 +2,7 @@
 
 ## 継続するプロジェクトルール
 
-- 作業前に、ファイル名が `*_ja.md` に一致するファイルを除き、リポジトリのコンテキストファイルをすべて読み取ります。
+- 作業前に適用される指示と関連資料だけを読み、必要に応じて参照範囲を広げます。`*_ja.md` は翻訳確認や日本語文書の変更時に読みます。
 - 英語で思考しますが、通常の応答は日本語で書きます。
 - ユーザーの指定がない限り初期開発段階として扱い、後方互換性やデータ移行を追加しません。
 - 設計ファイルがある場合は設計先行で進め、実装前に設計を協議・確定します。実装後に仕様が変わる場合は先に設計を更新します。
@@ -14,11 +14,12 @@
 
 ## リポジトリと計画
 
-- Git リモートがある場合はリポジトリのマーケットプレーススキルで Azure Boards の Work Item または GitHub Issue を作成します。確定した実装計画を Wiki に登録し、GitHub では英語と日本語の両方を公開します。
-- Git リモートがなければ Issue や Work Item を作成せず、ブランチ名は Issue 番号なしの `prefix/description` にします。GitHub または Azure DevOps 以外のリモートでも Issue 番号を省略します。
+- GitHub または Azure DevOps のリモートがある場合は、リポジトリのマーケットプレーススキルで関連する Issue または Work Item を再利用または作成します。承認済みの実装計画を Wiki に登録し、GitHub では英語と日本語の両方を公開します。
+- GitHub と Azure DevOps 以外のリモート、またはリモートがない場合は、個別の指定がない限り Issue、Work Item、Wiki ページを作成しません。ブランチ名は Issue 番号なしの `prefix/description` にします。
 - ドキュメント内のスクリプトは Bash（macOS/Linux）と PowerShell 7 の両方を示し、Azure の例は Azure CLI を使います。
-- `docs/task.md` があれば完了作業を記録し、確認できるよう Issue または Work Item にリンクします。
-- 元の `docs/task.md` や `docs/plan.md` にない仕様変更は、既存決定との矛盾を確認してから日付・task・理由を `docs/adr.md` に記録します。200 行を超えたら phase ごとに分割します。
+- 実装開始・再開と進捗記録時だけ、利用サービスの `github-work-tracking` または `azure-devops-work-tracking` を読みます。作業項目ごとに検証・コミットし、Issue／Work Item に結果を記録します。受け入れ条件は自動と手動に分け、`task.md` は明示指定時のみ作成・更新します。
+- PR 操作時に `github-pull-request` または `azure-devops-repos` を読みます。ソースとテストをまとめ、設計・ADR、利用者向け文書を別 PR に分け、各 PR を Issue／Work Item に関連付けて依存順にスタックします。
+- 承認済み要件を変更する必要が生じた場合は、実装を止めて設計を再協議します。設計判断と理由は project-documentation スキルに従って ADR に記録します。進捗やテスト実行履歴は ADR ではなく Issue または Work Item に記録します。`adr.md` が200行を超えたら phase ごとに分割します。
 
 ## 言語方針
 

@@ -2,7 +2,7 @@
 
 ## Ongoing project rules
 
-- Before working, read all repository context files except files whose names match `*_ja.md`.
+- Start with applicable instructions and directly relevant files. Follow dependencies as needed. Read `*_ja.md` for translation checks or Japanese documentation changes.
 - Think in English, but write normal responses in Japanese. Apply the selected language profile below to comments, documents, Japanese translations, and commit messages.
 - Unless the user specifies otherwise, the application is in early development; do not add backward compatibility or data migration work.
 - When a design file exists, use design-first development. Discuss and settle the design before implementation; if the specification changes after implementation, update the design first.
@@ -14,11 +14,12 @@
 
 ## Repository and planning rules
 
-- When a Git remote exists, use the repository's marketplace skill to create an Azure Boards work item or GitHub issue as appropriate. Register a confirmed implementation plan in the Wiki; for GitHub, publish both English and Japanese plan pages.
-- Without a Git remote, do not create an issue or work item. Use a branch name of `prefix/description` without an issue number. The same issue-number omission applies when the remote is neither GitHub nor Azure DevOps.
+- When a GitHub or Azure DevOps remote exists, use the repository's marketplace skill to reuse or create the related Issue or Work Item. Register the approved implementation plan in the Wiki; for GitHub, publish both English and Japanese plan pages.
+- Without a GitHub or Azure DevOps remote, do not create an Issue, Work Item, or Wiki page unless requested. Use a branch name of `prefix/description` without an issue number. The same issue-number omission applies when the remote is another service.
 - When documentation contains scripts, provide both Bash (macOS/Linux) and PowerShell 7 examples; Azure examples use Azure CLI.
-- If `docs/task.md` exists, record completed work there and link the issue or work item so the user can verify it.
-- If implementation changes a requirement absent from the original `docs/task.md` or `docs/plan.md`, record the date, task, and reason in `docs/adr.md` after checking for contradictions with prior decisions. Split `adr.md` by phase when it exceeds 200 lines.
+- At implementation start, resume or progress updates, load only the relevant tracking skill (`github-work-tracking` or `azure-devops-work-tracking`). Verify and commit each task, record evidence on the Issue or Work Item, and separate automated from manual acceptance. Only create or update `task.md` on explicit request.
+- For PR operations, use `github-pull-request` or `azure-devops-repos`. Stack design decisions, source with tests, and user documentation as separate layers. Link each PR to its Issue or Work Item.
+- If implementation changes an approved requirement, pause implementation and agree on the revised design first. Record design decisions and their rationale in the ADR according to the project-documentation skill. Keep progress and test-run history in the Issue or Work Item, not in the ADR. Split `adr.md` by phase when it exceeds 200 lines.
 
 ## Language profile
 
