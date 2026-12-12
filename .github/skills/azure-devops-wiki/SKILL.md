@@ -59,9 +59,9 @@ Whenever a child page is created or its PR or status changes, update its index r
 
 ### Plan and bug pages
 
-- Plan pages start from [templates/plan-page.md](templates/plan-page.md): metadata table (Work Item, Repository, Branch, PR, Status), Related Work Items table (the Feature-equivalent item and its child Tasks), then purpose, current state, design, implementation steps, acceptance criteria, and constraints found during implementation.
-- Bug pages start from [templates/bug-page.md](templates/bug-page.md): metadata table (Work Item, Related feature, Repository, Branch, PR, Status), then symptoms, root cause, **fix approach**, fix steps, acceptance criteria, and verification. Create the bug page when the fix approach for a Bug Work Item is approved, before implementation.
-- Both page types must contain the Work Item reference `#<id>` and the pull request link. Before the PR exists, write "Not yet created" in the PR row; after the PR is created, update the page and its index row, then validate with `--require-pr`.
+- Plan pages start from [templates/plan-page.md](templates/plan-page.md): metadata table (Work Item, Repository, and Status), Related Work Items table (the Feature-equivalent item and its child Tasks), then purpose, current state, design, implementation steps, acceptance criteria, PR stack, and constraints found during implementation. Track implementation checklists and per-task commit/test comments on the Work Item. Do not refer to `docs/task.md` unless the user explicitly asked for it.
+- Bug pages start from [templates/bug-page.md](templates/bug-page.md): metadata table (Work Item, Related feature, Repository, Status), then symptoms, root cause, **fix approach**, fix steps, acceptance criteria, PR stack, and verification. Create the bug page when the fix approach for a Bug Work Item is approved, before implementation.
+- Both page types must contain the Work Item reference `#<id>` and list every related PR in the PR stack table. Before PRs exist, write "Not yet created" in that table; after each PR is created or its dependency changes, update the page and its index row, then validate with `--require-pr` for every PR.
 - When implementation reveals constraints or design changes, record them on the child page and update the root page's overall design in the same publish, including at the PR update.
 
 ### Pull request links

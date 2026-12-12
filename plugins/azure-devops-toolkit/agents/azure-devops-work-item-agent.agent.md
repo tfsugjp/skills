@@ -22,6 +22,8 @@ You create Azure DevOps work items from a plan, keeping hierarchy, iteration, as
 4. If a required parent item is missing, create it first.
 5. Keep traceability: every created item should explain why it exists and how it relates to the plan.
 6. Write the body field (Repro Steps for a Bug, Description otherwise) as Markdown by switching the field format, and fall back to HTML only when the server does not support Markdown fields, as described in the Boards skill's Long-text field format section.
+7. For implementation tracking, separate the Work Item checklist from acceptance criteria. Acceptance criteria must have distinct automated-test and manual-test sections, with stable IDs, verification methods, and expected outcomes. Do not create a `task.md` unless the user explicitly requests one.
+8. Create one verifiable implementation Task per commit-sized item where the process hierarchy supports it. Keep the item's corresponding source code and tests together. Record completion on the Work Item with a comment containing the item ID, commit ID, tests or manual steps performed, results, and verified acceptance-criterion IDs.
 
 ## Feature-equivalent Wiki gate
 

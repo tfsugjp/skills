@@ -81,13 +81,38 @@ On Windows, use the PowerShell 7 file-based REST pattern in [azure-devops-founda
 
 ## Common workflows
 
+### Plan a reviewable PR stack
+
+Azure Repos does not provide a first-class stacked-PR workflow. Represent the dependency chain with branch targets: the first PR targets the default branch, and each dependent PR targets the source branch of its parent PR.
+
+1. Split a change into reviewable layers. Keep source code and its tests together. Put ADRs and design documents in a design PR, and user-facing or operational documentation in a documentation PR. Omit empty layers and split large implementations further by independent feature or responsibility. Classify skill definitions, runtime configuration, and test fixtures by their role, even when written in Markdown or YAML.
+2. Order layers by dependency. A common order is design/ADR, source plus tests, then user-facing documentation. For each PR, record its parent PR, target branch, review order, merge order, and the Work Item it addresses. Verify each PR diff contains only its layer and does not repeat changes already in its parent.
+3. Create branches so each child starts from the parent PR's source branch, then create the PR with that parent branch as its target. Use full `refs/heads/` names. Each PR must explicitly link to a Work Item using the Boards skill's `link_to_pull_request` operation, and the link must be read back and verified.
+4. Record the stack in the Wiki plan as one row per PR, including layer, source branch, target branch, Work Item, and status. Update the plan and index after PR creation or when a dependency changes.
+5. Merge in dependency order only when authorized. After a parent merges, retarget the child to the parent's new target and rebase or update its source as required. Read back the child diff, Work Item relation, and checks before continuing. Keep the Work Item open while any stack layer or criterion remains incomplete.
+
+### Record checklist progress and evidence
+
+Use the Work Item as the progress record. Do not create or update `docs/task.md` unless the user explicitly requests it. The Wiki plan records design, dependency order, and PR mapping; it does not replace the Work Item checklist.
+
+The Work Item must distinguish implementation tasks from acceptance criteria, and acceptance criteria must be split into **Automated tests** and **Manual tests**. Use checkboxes and stable IDs for each item. A task should be independently implementable, verifiable, and committable. Include its corresponding tests in the same task and commit. State how each acceptance criterion is verified. If a type has a dedicated acceptance-criteria field, use it for the criteria and put the task checklist in Description.
+
+For every completed task or newly verified criterion:
+
+1. Verify the change or test and create a commit for the task. Normally make one commit per task checklist item. A manual-only verification does not require an empty commit. Record the commit being verified.
+2. Check only the Work Item entries supported by that evidence. Leave blocked, failed, ambiguous, or unperformed checks open and state why.
+3. Add a Work Item comment naming the completed task or criterion, commit ID, tests or manual steps performed, results, and the IDs of acceptance criteria verified. For an uncommitted manual check, identify the existing commit under test.
+4. Read the Work Item back and verify the checkbox and comment. Avoid duplicate completion comments on retries. If a later change invalidates evidence, clear the affected checkbox, explain the regression and require re-verification. After a rebase or squash, append the old and new commit IDs and recheck the evidence.
+
+Keep the existing PR-time acceptance-criteria reconciliation as a final consistency check. It must not replace per-item progress comments during implementation. A PR that addresses only part of a Work Item does not complete or close it.
+
 ### Create or update a PR with work item linkage
 1. Resolve every work item this PR is intended to complete or partially address. Read the full item, its type and available fields, and any parent/child items that define scope. Keep reference-only and unfinished parent items separate from completed items.
 2. Look for an existing active PR for the source branch (`repo_pull_request` list/get). If one exists, use `repo_pull_request_write` `update` and preserve its description. Otherwise `repo_create_branch` (or confirm the source branch exists with `repo_branch` `get`), then `repo_pull_request_write` `create` with a clear title and a description referencing each relevant work item (`AB#<id>` auto-links on Azure Repos). Stop if the PR was not created; do not touch any Work Item criteria.
 3. Call `wit_work_item_link_write` `link_to_pull_request` (see [azure-devops-boards](../azure-devops-boards/SKILL.md)) for explicit linkage where needed. Read the PR and each Work Item's relations back and verify they identify the intended PR and items. The `AB#<id>` mention alone is not proof that the explicit relation exists.
-4. Only after the PR exists and is linked, reconcile acceptance criteria as defined in [azure-devops-boards](../azure-devops-boards/SKILL.md#acceptance-criteria-progress-from-a-pull-request) (field, format, comment fallback, read-back). Compare each criterion individually with the implementation and verification evidence and mark it complete only when all of it is satisfied by evidence in this change. The result reflects the evidence at PR time; if the PR is later abandoned or rejected, revert or annotate those entries.
+4. Only after the PR exists and is linked, perform the final acceptance-criteria reconciliation as defined in [azure-devops-boards](../azure-devops-boards/SKILL.md#acceptance-criteria-progress-from-a-pull-request). Compare each criterion individually with the implementation and verification evidence and mark it complete only when all of it is satisfied by evidence in this change. Preserve the per-task comments already recorded during implementation. If the PR is later abandoned or rejected, annotate affected entries and comments.
 5. Read each changed Work Item back and verify that only evidence-backed criteria changed and all other content is intact. If verification fails, report the item and the failed read-back; do not claim it is synchronized.
-6. On PR updates, preserve the existing description, reconcile only criteria whose evidence is new or changed since the last reconciliation, and leave previously completed entries alone unless new evidence shows a regression (then report it rather than silently unchecking). Verify the resulting PR description and Work Item links.
+6. On PR updates, preserve the existing description, reconcile only criteria whose evidence is new or changed since the last reconciliation, and leave previously completed entries alone unless new evidence shows a regression (then clear the affected check, explain why and verify again). Verify the resulting PR description and Work Item links.
 7. Use `repo_pull_request_write` `update_reviewers` to add required reviewers, optionally `update` to enable autocomplete.
 
 Updating acceptance criteria records criterion progress only. It does not transition `System.State`, close the Work Item, or authorize PR completion; handle those as separate operations under [azure-devops-boards](../azure-devops-boards/SKILL.md#guardrails) and this skill's Guardrails.
