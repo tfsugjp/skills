@@ -13,8 +13,6 @@ Remove this comment before publishing.
 | Work Item | #<id> |
 | Related feature | #<feature-id> |
 | Repository | [<repo>](https://dev.azure.com/<org>/<project>/_git/<repo>) |
-| Branch | <bugfix/<id>-<description>> |
-| PR | [!<pr>](https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<pr>) |
 | Status | <Investigating, Fix planned, Fixed, Verified> |
 
 ## Symptoms
@@ -36,7 +34,19 @@ PowerShell 7 variants for shell commands.>
 
 ## Acceptance criteria
 
-- <criterion>
+### Automated tests
+
+- <criterion and verification method>
+
+### Manual tests
+
+- <criterion and verification method>
+
+## Pull request stack
+
+| Layer | Work Item | Source branch | Target branch | PR | Depends on | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| <design / source and tests / documentation> | #<id> | <branch> | <branch> | [!<pr>](https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<pr>) | <parent PR or None> | <status> |
 
 ## Verification and tracking
 

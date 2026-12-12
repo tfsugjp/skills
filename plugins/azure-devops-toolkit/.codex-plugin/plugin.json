@@ -1,6 +1,6 @@
 {
   "name": "azure-devops-toolkit",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Azure DevOps skills and agents for Boards, Repos, Pipelines, Artifacts, Test Plans, Wikis, and Advanced Security.",
   "author": {
     "name": "Team Foundation Users Japan"
@@ -25,6 +25,7 @@
     ],
     "defaultPrompt": [
       "Create a process-aware Azure Boards work item with safe traceability.",
+      "Record task progress and test evidence with $azure-devops-work-tracking.",
       "Help me triage this Azure DevOps security alert.",
       "Plan the safest Azure DevOps pipeline change."
     ]

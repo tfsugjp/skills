@@ -11,8 +11,6 @@ Remove this comment before publishing.
 | --- | --- |
 | Work Item | #<id> |
 | Repository | [<repo>](https://dev.azure.com/<org>/<project>/_git/<repo>) |
-| Branch | <feature/<id>-<description>> |
-| PR | [!<pr>](https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<pr>) |
 | Status | <Planned, In progress, Completed, or the remaining open point> |
 
 ## Related Work Items
@@ -42,7 +40,19 @@ Remove this comment before publishing.
 
 ## 5. Acceptance criteria
 
-- <criterion>
+### Automated tests
+
+- <criterion and verification method>
+
+### Manual tests
+
+- <criterion and verification method>
+
+## 6. Pull request stack
+
+| Layer | Work Item | Source branch | Target branch | PR | Depends on | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| <design / source and tests / documentation> | #<id> | <branch> | <branch> | [!<pr>](https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<pr>) | <parent PR or None> | <status> |
 
 ---
 
@@ -52,4 +62,4 @@ Remove this comment before publishing.
 | --- | --- |
 | <constraint> | <resolution> |
 
-<Point to the repository ADR and task records by path, for example `docs/adr/` and `docs/task.md`.>
+<Point to the repository ADR by path when one exists. Work Item checklists and comments are the progress record.>

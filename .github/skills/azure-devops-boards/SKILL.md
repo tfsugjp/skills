@@ -89,6 +89,12 @@ Page links point into the team's own authenticated organization and are part of 
 
 When a PR creates or updates implementation evidence for a Work Item, the calling [azure-devops-repos](../azure-devops-repos/SKILL.md) workflow owns acceptance-criteria reconciliation. Read the Work Item and identify the field that contains its criteria (for example, a process-defined Acceptance Criteria field or an explicit checklist in the body). Compare every criterion with the change and its verification evidence:
 
+For new or materially revised implementation Work Items, keep three distinct checkbox sections: **Implementation tasks**, **Acceptance criteria — Automated tests**, and **Acceptance criteria — Manual tests**. If the process has a dedicated acceptance-criteria field, keep automated and manual criteria in that field and put implementation tasks in Description. Give items stable IDs so comments and PR evidence can refer to them. State the verification method and expected outcome for each criterion. Do not create `docs/task.md` unless the user requests it.
+
+During implementation, use [azure-devops-work-tracking](../azure-devops-work-tracking/SKILL.md) to record completed task and criterion evidence. This focused skill contains the checkbox, commit, comment, and readback procedure.
+
+PR-time reconciliation below is a final consistency check. It does not replace progress comments as each task is completed.
+
 - Mark only criteria whose full requirement is demonstrated as complete. Partial, blocked, ambiguous, or unverified criteria remain unchanged.
 - Do not treat PR linkage, a PR description, or an unrelated passing test as evidence that a criterion is met. Keep references and unfinished parent items distinct from items this PR completes.
 - The criteria field is normally `Microsoft.VSTS.Common.AcceptanceCriteria` (Agile, Scrum, CMMI); confirm with `get_type`. Read the field with its current format and write it back with a JSON Patch `replace` on `/fields/<reference name>` that carries the full updated value. Guard against concurrent edits: record `System.Rev` at read time and send a JSON Patch `test` operation on `/rev` with that value before the `replace`. On a conflict failure, re-read, re-assess the criteria against the fresh value, and retry; never overwrite blindly.
@@ -207,6 +213,7 @@ Linking via REST is also a PATCH on `/relations/-`, e.g. relation type `System.L
 2. `wit_work_item_write` `create` with title, the body field with `format: "Markdown"` (Repro Steps with the analysis sections for a Bug), area/iteration. Read it back and apply the format checks.
 3. `wit_work_item_write` `update` to set `System.AssignedTo` and priority.
 4. `wit_work_item_link_write` `link` to attach parent/related items.
+5. For implementation tracking, create stable, independently verifiable task checklist entries and separate automated and manual acceptance criteria, following the progress-record format above. For a Feature-equivalent item, align child Tasks with implementation tasks where the process supports them. Do not create a separate task file by default.
 
 ### Close with traceability
 1. Verify the fix is merged/deployed (cross-check with [azure-devops-repos](../azure-devops-repos/SKILL.md) / [azure-devops-pipelines](../azure-devops-pipelines/SKILL.md)).
