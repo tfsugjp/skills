@@ -6,10 +6,10 @@ Azure DevOps、GitHub、.NET のパッケージメンテナンス、Relaypublish
 
 | Plugin | 含まれるスキルとエージェント |
 |---|---|
-| `azure-devops-toolkit` | スキル: Azure DevOps Foundation、Boards、Repos、Pipelines、Artifacts、Test Plans、Wikis、Advanced Security、CLI、security triage。Boards は Windows でネイティブ PowerShell を使い、本文を Markdown で書き込み、Bug の Repro Steps に根本原因と修正方針を記録し、Work Item から Wiki ページへ逆リンクします。また、Feature 相当の Work Item と承認済みのバグ修正方針は Wiki への登録を必須とします。Wikis は計画とバグ修正方針を、リポジトリをルートとする階層（`/<repo>` の全体設計、`/<repo>/plan` と `/<repo>/bug` の一覧）に、同梱のページテンプレートと検証スクリプトを使って登録します。エージェント: Azure DevOps Agent、Azure DevOps Work Item Agent |
+| `azure-devops-toolkit` | スキル: Azure DevOps Foundation、Boards、Work Tracking、Repos、Pipelines、Artifacts、Test Plans、Wikis、Advanced Security、CLI、security triage。Boards は Windows でネイティブ PowerShell を使い、本文を Markdown で書き込み、Bug の Repro Steps に根本原因と修正方針を記録し、Work Item から Wiki ページへ逆リンクします。また、Feature 相当の Work Item と承認済みのバグ修正方針は Wiki への登録を必須とします。Wikis は計画とバグ修正方針を、リポジトリをルートとする階層（`/<repo>` の全体設計、`/<repo>/plan` と `/<repo>/bug` の一覧）に、同梱のページテンプレートと検証スクリプトを使って登録します。PR はブランチの target で階層を構成し、各 PR を Work Item に関連付けます。ソース・テストと ADR・その他のドキュメントを別の層に分けます。Work Item では作業チェック項目と手動・自動の受け入れ条件を分け、完了項目ごとにコミットとテストの証拠を記録します。エージェント: Azure DevOps Agent、Azure DevOps Work Item Agent |
 | `nuget-validate` | NuGet の脆弱性、非推奨、掲載状態、公開からの経過日数、プロジェクト監査 |
 | `dependabot-safe-merge` | Dependabot pull request の安全な更新、公開経過時間ポリシー、マージゲート、メジャーアップグレード計画 |
-| `github-plan-wiki` | スキル: GitHub Plan Issues（テンプレートに従った Issue 階層）、GitHub Issue Artifacts（長文やリッチな Issue 記録）、GitHub Wiki Plan（日英 Wiki 計画）、GitHub Pull Request（受け入れ基準と Issue ごとの閉鎖キーワード） |
+| `github-plan-wiki` | スキル: GitHub Work Tracking、GitHub Plan Issues（テンプレートに従った Issue 階層）、GitHub Issue Artifacts（長文やリッチな Issue 記録）、GitHub Wiki Plan（日英 Wiki 計画）、GitHub Pull Request（stacked PR、Issue 関連付け、項目ごとの進捗証跡、受け入れ条件） |
 | `relaypublisher-manifest` | Relaypublisher manifest (v1.1.0) の作成・更新・静的検証。Windows Win32 の script/file-system detection と、複数 bundle を含む macOS PKG/LOB の detection に対応 |
 | `repository-init` | ライセンス、セキュリティ、言語方針、`AGENTS.md` をリポジトリ作成時に一度だけ初期化 |
 | `azure-managed-identity-review` | Azure のマネージド ID を読み取り専用でレビューします。同じ ID を共有するリソース・アプリ設定・コード・フェデレーション資格情報（FIC）をすべて洗い出し、各利用者の audience に対する権限漏れ、他の利用者への権限の漏洩、ID 選択の誤り、IaC とのドリフトを報告します（`msi_review.py`、規則 MIR000-MIR008） |
@@ -87,13 +87,17 @@ Codex の local marketplace は開発・チーム配布用です。公開 listin
 
 `repository-init` は `$repository-init` を明示的に呼び出したときだけ使用します。新規または既存リポジトリの不足するガバナンスファイルを整備し、確定したライセンスと言語プロファイルを `.repository-init.json` に保存します。完了後に再度呼び出してもファイルを変更しません。Git の初期化、リモート作成、Issue／Work Item 作成、Wiki 公開、コミット、プッシュは行いません。
 
+## 作業項目の進捗記録
+
+実装の開始・再開時と検証結果の記録時には、GitHub なら [github-work-tracking](plugins/github-plan-wiki/skills/github-work-tracking/SKILL.md)、Azure Boards なら [azure-devops-work-tracking](plugins/azure-devops-toolkit/skills/azure-devops-work-tracking/SKILL.md) を読みます。作業項目ごとのコミット、チェック、証跡の記録はこのスキルで完結します。計画、Wiki、PR の各スキルは該当する操作時に読みます。
+
 ## GitHub PR と Issue テンプレート
 
-[github-pull-request](plugins/github-plan-wiki/skills/github-pull-request/SKILL.md) は GitHub PR の作成と本文更新に使います。リポジトリの PR テンプレートに従い、完了する Bug の Issue ごとに `Fixed #番号`、それ以外の Issue ごとに `Close #番号` を独立した行で記載します。`Close #10, #11` のような一括記載は必須の本文事前検証で失敗します。参照だけの Issue と未完了の親 Issue は閉じません。自動閉鎖はデフォルトブランチへのマージ後に働き、それ以外のブランチを対象とする PR では制約を報告します。
+[github-pull-request](plugins/github-plan-wiki/skills/github-pull-request/SKILL.md) は GitHub PR の作成と本文更新に使います。リポジトリの PR テンプレートに従い、依存する変更には stacked PR を使い、各 PR に Issue の関連付けを確認します。ソースコードと対応するテストを同じ PR に含め、ADR やその他のドキュメントは別のレビュー層に分けます。作業チェックリストと手動・自動の受け入れ条件は Issue に記録します。完了したチェック項目ごとにコミットし、コミット ID と検証証拠を Issue コメントに記録します。全範囲を完了する PR のみ、Bug には `Fixed #番号`、その他には `Close #番号` を独立した行で指定して Issue を閉じます。部分的な PR は Issue を参照しますが閉じません。自動閉鎖はデフォルトブランチへのマージ後に働き、それ以外のブランチを対象とする PR では制約を報告します。
 
 [github-plan-issues](plugins/github-plan-wiki/skills/github-plan-issues/SKILL.md) もリポジトリの Issue テンプレートとフォームの必須項目に従います。両ワークフローはテンプレートの要件を保った UTF-8 本文を送信し、書き込み後に保存された本文を確認します。必要に応じて `$github-pull-request` を明示的に指定してください。プラグインをインストールすると自動検出の対象になりますが、呼び出しはクライアントが制御します。検証スクリプトはスキル手順として必須であり、GitHub サーバー側の強制ルールではありません。
 
-GitHub と Azure Repos の PR 作成・更新時には、関連する受け入れ基準を実装と検証の証拠に照合し、確認できたチェック項目だけを更新して追跡リンクを確認します。未確認の基準は未完了のままとし、チェックの更新だけで追跡項目自体をクローズすることはありません。
+GitHub と Azure Repos の PR 作成・更新時には、関連する受け入れ基準を実装と検証の証拠に照合し、確認できたチェック項目だけを更新して追跡リンクを確認します。未確認の基準は未完了のままとし、チェックの更新だけで追跡項目自体をクローズすることはありません。ユーザーが明示的に依頼しない限り `task.md` は作成・更新せず、Issue と Work Item のチェックリスト、受け入れ条件、コメントを進捗記録に使います。
 
 GitHub Issue の詳細が長い場合や、よりリッチな記録が必要な場合、[github-issue-artifacts](plugins/github-plan-wiki/skills/github-issue-artifacts/SKILL.md) は補足資料を Issue Artifact に記録し、要約と受け入れ基準を Issue 本文に残します。承認済みの Wiki 計画も従来どおり登録します。Artifact 機能はパブリックプレビュー中のため、作成や検証ができない場合は未完了の作業として報告します。
 
