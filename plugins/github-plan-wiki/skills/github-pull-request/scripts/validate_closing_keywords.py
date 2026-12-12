@@ -12,6 +12,7 @@ import sys
 REPOSITORY = r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
 REFERENCE = rf"(?:{REPOSITORY})?#[1-9][0-9]*"
 ENTRY = re.compile(rf"(?:[-+*] +)?(Fixed|Close) +({REFERENCE})\.?", re.I)
+REFERENCE_ENTRY = re.compile(rf"Refs? +({REFERENCE})\.?", re.I)
 LIST_ITEM = re.compile(r"^( *)(?:[-+*]|[0-9]{1,9}[.)])( +|$)")
 CLOSING = re.compile(
     rf"\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s*:?[ \t]+({REFERENCE})(?![\w/])",
@@ -86,7 +87,7 @@ def prose_lines(body: str):
     yield from (line.strip() for line in "".join(output).splitlines())
 
 
-def validate(body: str, repository: str, bugs=(), closes=(), reference_only=False, commit_messages: str = "") -> list[str]:
+def validate(body: str, repository: str, bugs=(), closes=(), reference_only=False, commit_messages: str = "", issues=None) -> list[str]:
     if not re.fullmatch(REPOSITORY, repository):
         raise ValueError("--repo must be owner/repository")
     expected = {}
@@ -98,10 +99,19 @@ def validate(body: str, repository: str, bugs=(), closes=(), reference_only=Fals
             expected[issue] = keyword
     if reference_only == bool(expected):
         raise ValueError("Provide closure targets or --reference-only, exclusively")
+    if issues is None:
+        issues = expected.keys() if expected else ()
+    linked = {target(value, repository) for value in issues}
+    if not linked:
+        raise ValueError("Provide at least one --issue to associate this PR with a tracking issue")
+    missing_closure = expected.keys() - linked
+    if missing_closure:
+        raise ValueError("Every --bug/--close target must also be listed with --issue: " + ", ".join(sorted(missing_closure)))
     errors = []
     if not body.strip() or body.startswith("\ufeff") or "\x00" in body:
         errors.append("Body must be nonempty UTF-8 without BOM or NUL")
     seen = set()
+    references = set()
     for line in prose_lines(body):
         entry = ENTRY.fullmatch(line)
         if entry:
@@ -115,11 +125,18 @@ def validate(body: str, repository: str, bugs=(), closes=(), reference_only=Fals
                 errors.append(f"Duplicate closure: {issue}")
             else:
                 seen.add(issue)
+                references.add(issue)
         elif CLOSING.search(line):
             errors.append(f"Use one standalone Fixed/Close entry per issue: {line}")
+        else:
+            reference = REFERENCE_ENTRY.fullmatch(line)
+            if reference:
+                references.add(target(reference[1], repository))
     for issue in sorted(expected.keys() - seen):
         errors.append(f"Missing {expected[issue].title()} entry: {issue}")
     errors.extend(commit_errors(commit_messages, repository, set(expected)))
+    for issue in sorted(linked - references):
+        errors.append(f"Missing explicit issue reference: {issue} (add 'Refs {issue}' or a closing entry)")
     return errors
 
 
@@ -139,13 +156,14 @@ def main() -> int:
     parser.add_argument("--repo", required=True)
     parser.add_argument("--bug", action="append", default=[])
     parser.add_argument("--close", action="append", default=[])
+    parser.add_argument("--issue", action="append", required=True, help="tracking issue associated with this PR; repeat for each issue")
     parser.add_argument("--commit-messages", type=Path, help="file with the full messages of the PR's commits")
     parser.add_argument("--reference-only", action="store_true")
     args = parser.parse_args()
     try:
         body = args.body_file.read_text(encoding="utf-8")
         commits = args.commit_messages.read_text(encoding="utf-8") if args.commit_messages else ""
-        errors = validate(body, args.repo, args.bug, args.close, args.reference_only, commits)
+        errors = validate(body, args.repo, args.bug, args.close, args.reference_only, commits, args.issue)
     except (OSError, UnicodeError, ValueError) as error:
         errors = [str(error)]
     if errors:

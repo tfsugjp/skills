@@ -61,6 +61,8 @@ The script prints JSON with `changes` (safe to apply), `proposals` (they close a
 
 ## Event recipes
 
+Issue planning statuses track the lifecycle of the overall issue, not the progress of individual checklist items. A completed task checkbox and its commit/test comment do not close the Issue. For a stack, each child Issue represents one independently completable PR layer, and the parent remains open until every child is complete. An Issue can be marked `Done` only after its task checklist and all applicable manual and automated acceptance criteria are verified and the corresponding PR layer is merged. Follow the explicit closure confirmation rules below and in [github-pull-request](../github-pull-request/SKILL.md).
+
 ### Creating issues
 
 Create the issue as usual, including the assignees and milestone you intend to set (see [github-plan-issues](../github-plan-issues/SKILL.md) for plan-driven hierarchies). Then run `create`, adding `--from-plan` when the issue comes from an approved plan. For a parent plus sub-issues, run it for every issue you created. Report the final status of each.

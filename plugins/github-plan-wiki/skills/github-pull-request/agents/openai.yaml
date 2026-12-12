@@ -1,4 +1,4 @@
 interface:
   display_name: "GitHub Pull Request"
-  short_description: "Create template-aware PRs with per-issue closure"
-  default_prompt: "Use $github-pull-request to create a PR that follows repository templates and closes each completed issue."
+  short_description: "Create linked stacked PRs with verified acceptance evidence"
+  default_prompt: "Use $github-pull-request to create template-aware stacked PRs, link each layer to its Issue, and record verified task and acceptance evidence."

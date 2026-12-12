@@ -17,8 +17,15 @@ Copy this, fill in the placeholders, and write the paired <slug>_ja.md as a
 | Type | Issue |
 |---|---|
 | Parent | [Issue #<n>](https://github.com/<owner>/<repo>/issues/<n>) |
-| Sub-issue | [Issue #<n>](https://github.com/<owner>/<repo>/issues/<n>) |
-| Sub-issue | [Issue #<n>](https://github.com/<owner>/<repo>/issues/<n>) |
+| Sub-issue / PR layer | [Issue #<n>](https://github.com/<owner>/<repo>/issues/<n>) |
+
+### PR stack
+
+| Order | Layer | Head branch | Base branch | Related issue | Depends on |
+|---:|---|---|---|---|---|
+| 1 | <ADR/design, when applicable> | <branch> | <default branch> | [#<n>](https://github.com/<owner>/<repo>/issues/<n>) | — |
+| 2 | <source code and corresponding tests> | <branch> | <previous layer branch> | [#<n>](https://github.com/<owner>/<repo>/issues/<n>) | <PR #> |
+| 3 | <user documentation, when applicable> | <branch> | <previous layer branch> | [#<n>](https://github.com/<owner>/<repo>/issues/<n>) | <PR #> |
 
 ## Background
 
@@ -30,9 +37,9 @@ Copy this, fill in the placeholders, and write the paired <slug>_ja.md as a
 
 ## Implementation phases
 
-1. <Phase 1 — corresponds to a sub-issue>
-2. <Phase 2 — corresponds to a sub-issue>
-3. <Phase 3 — corresponds to a sub-issue>
+1. <Phase 1 — corresponds to a sub-issue and PR layer>
+2. <Phase 2 — corresponds to a sub-issue and PR layer>
+3. <Phase 3 — corresponds to a sub-issue and PR layer>
 
 ## Verification
 
