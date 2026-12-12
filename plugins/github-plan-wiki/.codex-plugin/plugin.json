@@ -30,6 +30,7 @@
     "defaultPrompt": [
       "Break this approved plan into a parent issue and sub-issues with $github-plan-issues.",
       "Start work on this issue and update its status and its parent's with $github-issue-status.",
+      "Record a verified task and its commit with $github-work-tracking.",
       "Publish this approved plan to the GitHub wiki with $github-wiki-plan.",
       "Create a template-aware PR with per-issue closing keywords using $github-pull-request."
     ]

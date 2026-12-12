@@ -18,12 +18,7 @@ Use these checks for the requested part of a pull request or issue lifecycle. Ex
 
 ## Rules
 
-### 0. Keep work tracking and pull requests reviewable
-
-- **Rule:** Unless the user explicitly requests `task.md`, keep the work checklist and acceptance criteria in the related GitHub Issue or Azure Boards Work Item. Record automated and manual acceptance criteria separately, each with a verification method and expected result. Leave unverified items unchecked with a reason. Complete, verify, and commit one work checklist item at a time. As a rule, make one commit per item, including its source changes and corresponding tests. When an item is complete, check it and comment on the Issue or Work Item with the item identifier, commit ID, tests or checks run, results, and verified acceptance criteria. For verification without a file change, record the commit being verified and do not create an empty commit. Read back the updated tracking record.
-- **Rule:** Split PRs by reviewable concern. Keep source code and corresponding tests together, and place ADRs, design material, and other documentation in separate PRs. Omit layers with no changes. Use stacked PRs on GitHub. On Azure DevOps, target a child PR at its parent PR's source branch to express the dependency. Link each PR to its corresponding Issue or Work Item and verify the link. Do not close an item while its scope or required child items remain incomplete.
-- **Check:** Every checked item has implementation or verification evidence and a commit reference. Automated and manual criteria remain distinct. Each PR contains the intended concern, has the correct parent dependency and tracking link, and does not close incomplete work.
-- **Why:** A task file duplicated the tracking Issue, while mixed documentation and implementation changes obscured review scope. Recording each completed work item with its commit and verification keeps progress auditable across both services.
+Use `github-work-tracking` or `azure-devops-work-tracking` for per-task commits, manual and automated checks, and evidence comments. Maintain `task.md` only on explicit request. Keep source with tests, stack design and documentation separately, and verify each layer's tracking link.
 
 ### 1. Revalidate review findings against the current PR head
 

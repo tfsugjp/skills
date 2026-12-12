@@ -110,9 +110,7 @@ Fit a concise summary, a task checklist, separately labeled automated and manual
 - [ ] M01 <observable result and manual verification>
 ```
 
-Each task gets a stable identifier and is small enough to implement, verify, and commit as one change. Describe test steps and expected results. Keep a criterion unchecked until its stated verification has passed. If a category has no applicable criteria, state why. The issue checklist is the source of truth. Do not create or update `task.md` unless the user explicitly requests it. Hand off detailed plan content to [github-issue-artifacts](../github-issue-artifacts/SKILL.md) when it belongs in an artifact. If no template applies, use the concise body structure. Do not replace the repository template with a generic plan body.
-
-During implementation, verify each task, commit its changes with the corresponding tests, then immediately check the task and each proven criterion. Record the item, full commit ID, tests performed, results and outstanding checks in an Issue comment. For verification alone cite the tested commit. Re-read both records, avoid duplicate comments on retry, and reconcile changed IDs and invalidated checks after rewrites. See [github-pull-request](../github-pull-request/SKILL.md) for the full evidence rules.
+Each task gets a stable identifier and is small enough to implement, verify, and commit as one change. Describe test steps and expected results. Keep a criterion unchecked until its stated verification has passed. If a category has no applicable criteria, state why. The Issue checklist is the source of truth. Do not create or update `task.md` unless the user explicitly requests it. Hand off detailed plan content to [github-issue-artifacts](../github-issue-artifacts/SKILL.md) when it belongs in an artifact. If no template applies, use the concise body structure. Do not replace the repository template with a generic plan body. When implementation starts, use [github-work-tracking](../github-work-tracking/SKILL.md) to record progress and evidence as each task is verified.
 
 ## Phase 3 — Create sub-issues
 

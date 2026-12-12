@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Work Tracking"
+  short_description: "Record verified task and test evidence on Issues"
+  default_prompt: "Use $github-work-tracking to record completed tasks and verification evidence on a GitHub Issue."
