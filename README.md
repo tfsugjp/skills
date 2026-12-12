@@ -6,10 +6,10 @@ Personal plugins for Azure DevOps, GitHub, .NET package maintenance, Relaypublis
 
 | Plugin | Included skills and agents |
 |---|---|
-| `azure-devops-toolkit` | Skills: Azure DevOps Foundation, Boards, Repos, Pipelines, Artifacts, Test Plans, Wikis, Advanced Security, CLI, security triage. Boards uses native PowerShell on Windows, writes body fields as Markdown, records the root cause and fix approach in a Bug's Repro Steps, links work items back to their Wiki pages, and Feature-equivalent Work Items and approved Bug fix plans require Wiki traceability. Wikis publishes plans and bug fix plans under a repository-rooted hierarchy (`/<repo>` overall design, `/<repo>/plan` and `/<repo>/bug` indexes) with bundled page templates and validators. PRs use branch target hierarchy, link each PR to its Work Item, and separate source/tests from ADR and other documentation layers. Work Items track implementation checklist items and separate manual and automated acceptance criteria, with each completed item recorded alongside commit and test evidence. Agents: Azure DevOps Agent, Azure DevOps Work Item Agent |
+| `azure-devops-toolkit` | Skills: Azure DevOps Foundation, Boards, Work Tracking, Repos, Pipelines, Artifacts, Test Plans, Wikis, Advanced Security, CLI, security triage. Boards uses native PowerShell on Windows, writes body fields as Markdown, records the root cause and fix approach in a Bug's Repro Steps, links work items back to their Wiki pages, and Feature-equivalent Work Items and approved Bug fix plans require Wiki traceability. Wikis publishes plans and bug fix plans under a repository-rooted hierarchy (`/<repo>` overall design, `/<repo>/plan` and `/<repo>/bug` indexes) with bundled page templates and validators. PRs use branch target hierarchy, link each PR to its Work Item, and separate source/tests from ADR and other documentation layers. Work Items track implementation checklist items and separate manual and automated acceptance criteria, with each completed item recorded alongside commit and test evidence. Agents: Azure DevOps Agent, Azure DevOps Work Item Agent |
 | `nuget-validate` | NuGet vulnerability, deprecation, listing, freshness, and project-audit validation |
 | `dependabot-safe-merge` | Safe Dependabot refresh, release-age policy, merge gates, and major-upgrade planning |
-| `github-plan-wiki` | Skills: GitHub Plan Issues (template-aware issue hierarchy), GitHub Issue Artifacts (long or rich issue records), GitHub Wiki Plan (bilingual wiki plans), GitHub Pull Request (stacked PRs, issue linkage, per-item progress evidence, and acceptance tracking) |
+| `github-plan-wiki` | Skills: GitHub Work Tracking, GitHub Plan Issues (template-aware issue hierarchy), GitHub Issue Artifacts (long or rich issue records), GitHub Wiki Plan (bilingual wiki plans), GitHub Pull Request (stacked PRs, issue linkage, per-item progress evidence, and acceptance tracking) |
 | `relaypublisher-manifest` | Relaypublisher manifest creation, updates, and static validation for v1.1.0, including Windows Win32 script/file-system detection and multi-bundle macOS PKG/LOB detection |
 | `repository-init` | Explicit repository initialization for license, security, language rules, and `AGENTS.md` guidance |
 | `azure-managed-identity-review` | Read-only review of Azure managed identities: finds every resource, app setting, code path, and federated credential that shares an identity, and reports missing grants for each consumer's audience, grants leaked to other consumers, identity selection mistakes, and IaC drift (`msi_review.py`, rules MIR000-MIR008) |
@@ -88,6 +88,10 @@ codex plugin add wpf-xaml@tfsugjp-agent-skills
 Use `repository-init` only with an explicit `$repository-init` request. It initializes missing governance files in a new or existing repository, records the resolved license and language profile in `.repository-init.json`, and leaves a completed repository unchanged on later invocations. It does not initialize Git, create remotes, create issues or work items, publish Wiki pages, commit, or push.
 
 The Codex local marketplace is intended for development and team distribution. Public Codex listing submission is a separate release step after the plugins pass validation.
+
+## Record implementation progress
+
+When starting or resuming implementation and recording verified tasks, use [github-work-tracking](plugins/github-plan-wiki/skills/github-work-tracking/SKILL.md) for GitHub or [azure-devops-work-tracking](plugins/azure-devops-toolkit/skills/azure-devops-work-tracking/SKILL.md) for Azure Boards. Each skill covers commits, checkboxes and evidence comments. Load planning, Wiki and PR skills only for those operations.
 
 ## GitHub Pull Requests and Issue Templates
 

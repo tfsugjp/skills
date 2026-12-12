@@ -6,10 +6,10 @@ Azure DevOps、GitHub、.NET のパッケージメンテナンス、Relaypublish
 
 | Plugin | 含まれるスキルとエージェント |
 |---|---|
-| `azure-devops-toolkit` | スキル: Azure DevOps Foundation、Boards、Repos、Pipelines、Artifacts、Test Plans、Wikis、Advanced Security、CLI、security triage。Boards は Windows でネイティブ PowerShell を使い、本文を Markdown で書き込み、Bug の Repro Steps に根本原因と修正方針を記録し、Work Item から Wiki ページへ逆リンクします。また、Feature 相当の Work Item と承認済みのバグ修正方針は Wiki への登録を必須とします。Wikis は計画とバグ修正方針を、リポジトリをルートとする階層（`/<repo>` の全体設計、`/<repo>/plan` と `/<repo>/bug` の一覧）に、同梱のページテンプレートと検証スクリプトを使って登録します。PR はブランチの target で階層を構成し、各 PR を Work Item に関連付けます。ソース・テストと ADR・その他のドキュメントを別の層に分けます。Work Item では作業チェック項目と手動・自動の受け入れ条件を分け、完了項目ごとにコミットとテストの証拠を記録します。エージェント: Azure DevOps Agent、Azure DevOps Work Item Agent |
+| `azure-devops-toolkit` | スキル: Azure DevOps Foundation、Boards、Work Tracking、Repos、Pipelines、Artifacts、Test Plans、Wikis、Advanced Security、CLI、security triage。Boards は Windows でネイティブ PowerShell を使い、本文を Markdown で書き込み、Bug の Repro Steps に根本原因と修正方針を記録し、Work Item から Wiki ページへ逆リンクします。また、Feature 相当の Work Item と承認済みのバグ修正方針は Wiki への登録を必須とします。Wikis は計画とバグ修正方針を、リポジトリをルートとする階層（`/<repo>` の全体設計、`/<repo>/plan` と `/<repo>/bug` の一覧）に、同梱のページテンプレートと検証スクリプトを使って登録します。PR はブランチの target で階層を構成し、各 PR を Work Item に関連付けます。ソース・テストと ADR・その他のドキュメントを別の層に分けます。Work Item では作業チェック項目と手動・自動の受け入れ条件を分け、完了項目ごとにコミットとテストの証拠を記録します。エージェント: Azure DevOps Agent、Azure DevOps Work Item Agent |
 | `nuget-validate` | NuGet の脆弱性、非推奨、掲載状態、公開からの経過日数、プロジェクト監査 |
 | `dependabot-safe-merge` | Dependabot pull request の安全な更新、公開経過時間ポリシー、マージゲート、メジャーアップグレード計画 |
-| `github-plan-wiki` | スキル: GitHub Plan Issues（テンプレートに従った Issue 階層）、GitHub Issue Artifacts（長文やリッチな Issue 記録）、GitHub Wiki Plan（日英 Wiki 計画）、GitHub Pull Request（stacked PR、Issue 関連付け、項目ごとの進捗証跡、受け入れ条件） |
+| `github-plan-wiki` | スキル: GitHub Work Tracking、GitHub Plan Issues（テンプレートに従った Issue 階層）、GitHub Issue Artifacts（長文やリッチな Issue 記録）、GitHub Wiki Plan（日英 Wiki 計画）、GitHub Pull Request（stacked PR、Issue 関連付け、項目ごとの進捗証跡、受け入れ条件） |
 | `relaypublisher-manifest` | Relaypublisher manifest (v1.1.0) の作成・更新・静的検証。Windows Win32 の script/file-system detection と、複数 bundle を含む macOS PKG/LOB の detection に対応 |
 | `repository-init` | ライセンス、セキュリティ、言語方針、`AGENTS.md` をリポジトリ作成時に一度だけ初期化 |
 | `azure-managed-identity-review` | Azure のマネージド ID を読み取り専用でレビューします。同じ ID を共有するリソース・アプリ設定・コード・フェデレーション資格情報（FIC）をすべて洗い出し、各利用者の audience に対する権限漏れ、他の利用者への権限の漏洩、ID 選択の誤り、IaC とのドリフトを報告します（`msi_review.py`、規則 MIR000-MIR008） |
@@ -86,6 +86,10 @@ codex plugin add wpf-xaml@tfsugjp-agent-skills
 Codex の local marketplace は開発・チーム配布用です。公開 listing への申請は、検証完了後の別リリース作業とします。
 
 `repository-init` は `$repository-init` を明示的に呼び出したときだけ使用します。新規または既存リポジトリの不足するガバナンスファイルを整備し、確定したライセンスと言語プロファイルを `.repository-init.json` に保存します。完了後に再度呼び出してもファイルを変更しません。Git の初期化、リモート作成、Issue／Work Item 作成、Wiki 公開、コミット、プッシュは行いません。
+
+## 作業項目の進捗記録
+
+実装の開始・再開時と検証結果の記録時には、GitHub なら [github-work-tracking](plugins/github-plan-wiki/skills/github-work-tracking/SKILL.md)、Azure Boards なら [azure-devops-work-tracking](plugins/azure-devops-toolkit/skills/azure-devops-work-tracking/SKILL.md) を読みます。作業項目ごとのコミット、チェック、証跡の記録はこのスキルで完結します。計画、Wiki、PR の各スキルは該当する操作時に読みます。
 
 ## GitHub PR と Issue テンプレート
 
