@@ -93,18 +93,7 @@ Azure Repos does not provide a first-class stacked-PR workflow. Represent the de
 
 ### Record checklist progress and evidence
 
-Use the Work Item as the progress record. Do not create or update `docs/task.md` unless the user explicitly requests it. The Wiki plan records design, dependency order, and PR mapping; it does not replace the Work Item checklist.
-
-The Work Item must distinguish implementation tasks from acceptance criteria, and acceptance criteria must be split into **Automated tests** and **Manual tests**. Use checkboxes and stable IDs for each item. A task should be independently implementable, verifiable, and committable. Include its corresponding tests in the same task and commit. State how each acceptance criterion is verified. If a type has a dedicated acceptance-criteria field, use it for the criteria and put the task checklist in Description.
-
-For every completed task or newly verified criterion:
-
-1. Verify the change or test and create a commit for the task. Normally make one commit per task checklist item. A manual-only verification does not require an empty commit. Record the commit being verified.
-2. Check only the Work Item entries supported by that evidence. Leave blocked, failed, ambiguous, or unperformed checks open and state why.
-3. Add a Work Item comment naming the completed task or criterion, commit ID, tests or manual steps performed, results, and the IDs of acceptance criteria verified. For an uncommitted manual check, identify the existing commit under test.
-4. Read the Work Item back and verify the checkbox and comment. Avoid duplicate completion comments on retries. If a later change invalidates evidence, clear the affected checkbox, explain the regression and require re-verification. After a rebase or squash, append the old and new commit IDs and recheck the evidence.
-
-Keep the existing PR-time acceptance-criteria reconciliation as a final consistency check. It must not replace per-item progress comments during implementation. A PR that addresses only part of a Work Item does not complete or close it.
+For implementation progress, load [azure-devops-work-tracking](../azure-devops-work-tracking/SKILL.md). It defines the task and criterion updates with commit and test evidence. Keep PR-time acceptance reconciliation as the final consistency check. A PR that addresses only part of a Work Item does not complete or close it.
 
 ### Create or update a PR with work item linkage
 1. Resolve every work item this PR is intended to complete or partially address. Read the full item, its type and available fields, and any parent/child items that define scope. Keep reference-only and unfinished parent items separate from completed items.
