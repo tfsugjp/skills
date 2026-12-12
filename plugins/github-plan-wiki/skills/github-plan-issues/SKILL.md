@@ -31,7 +31,9 @@ Turn an approved plan into a GitHub issue hierarchy with the `gh` CLI (2.6x+ for
 
 4. **Read repository Issue templates before proposing titles or bodies.** Inspect `.github/ISSUE_TEMPLATE/` Markdown templates and YAML forms on the default branch, its `config.yml`, and legacy `ISSUE_TEMPLATE.*` files in `.github/`, the root, or `docs/` (case-insensitive). If the repository supplies none, check applicable defaults in the owner's public `.github` repository; an access failure is not proof of absence. Choose the template appropriate to each parent/child's work type and preserve required sections, title prefixes, fields, and applicable labels/assignees. For forms, include each required input and option/checkbox response in the rendered Markdown, or use the form UI if its constraints cannot be represented faithfully. Do not invent evidence or check unverified items. `--body-file` and connector writes do not apply templates automatically: render the template yourself and verify its requirements before validation. If a required answer is unknown, ask for it before creating the issue.
 
-5. **Choose where detailed content belongs.** Keep each issue body focused on its summary, acceptance criteria, and parent/child checklist. When supporting detail would make the body long or should be a separately maintained record, hand it to [github-issue-artifacts](../github-issue-artifacts/SKILL.md) and follow that skill's required artifact workflow.
+5. **Choose where detailed content belongs.** Keep each issue body focused on its summary, task checklist, acceptance criteria, and parent/child checklist. When supporting detail would make the body long or should be a separately maintained record, hand it to [github-issue-artifacts](../github-issue-artifacts/SKILL.md) and follow that skill's required artifact workflow.
+
+6. **Design the work and PR layers together.** For implementation work, plan separate review layers for (a) ADR/design material when applicable, (b) source code with its corresponding tests, and (c) README, user guides, and other documentation. Omit empty layers. Split a large source/test layer further by independently reviewable dependency order. A skill definition, executable configuration, or test fixture that implements or verifies behavior belongs with the implementation layer, even when its file is Markdown or YAML. Create or reuse an Issue per independently completable layer, using parent/sub-issues for a multi-layer effort. The parent records the overall goal and links the children. Each PR must have a specific related Issue; do not use an unrelated tracking issue merely to satisfy the association requirement.
 
 ## Phase 1 — Decide parent vs. sub-issues
 
@@ -41,7 +43,7 @@ Apply these rules in order:
 - **Even a single-issue feature gets split into sub-issues if it has 3+ distinct tasks, or the plan touches more than 5 files.**
 - Otherwise, one issue is enough — skip straight to `gh issue create` with no `--parent`.
 
-Present the planned breakdown (parent title, each sub-issue title, labels, issue type) to the user and **wait for confirmation before creating anything**. Creating issues is visible to every collaborator and awkward to cleanly undo — don't skip this even if the plan itself was already approved, since the exact titles/numbers here are new.
+Present the planned breakdown (parent title, each sub-issue title, each issue's task checklist and manual/automated acceptance criteria, PR layer and dependency order, labels, issue type) to the user and **wait for confirmation before creating anything**. Creating issues is visible to every collaborator and awkward to cleanly undo — don't skip this even if the plan itself was already approved, since the exact titles/numbers here are new.
 
 ## Phase 2 — Create the parent issue
 
@@ -95,7 +97,20 @@ gh issue create --repo <owner>/<repo> \
   --label enhancement
 ```
 
-Fit a concise summary, acceptance criteria, and a checklist of sub-issues into the selected template (fill in numbers after Phase 3). Hand off detailed plan content to [github-issue-artifacts](../github-issue-artifacts/SKILL.md) when it belongs in an artifact. If no template applies, use the concise body structure. Do not replace the repository template with a generic plan body.
+Fit a concise summary, a task checklist, separately labeled automated and manual acceptance criteria, and a checklist of sub-issues into the selected template (fill in numbers after Phase 3). Use this structure when the selected template has no equivalent fields:
+
+```markdown
+## Tasks
+- [ ] T01 Implement <bounded work item>
+
+## Acceptance criteria — automated tests
+- [ ] A01 <observable result and automated verification>
+
+## Acceptance criteria — manual tests
+- [ ] M01 <observable result and manual verification>
+```
+
+Each task gets a stable identifier and is small enough to implement, verify, and commit as one change. Describe test steps and expected results. Keep a criterion unchecked until its stated verification has passed. If a category has no applicable criteria, state why. The Issue checklist is the source of truth. Do not create or update `task.md` unless the user explicitly requests it. Hand off detailed plan content to [github-issue-artifacts](../github-issue-artifacts/SKILL.md) when it belongs in an artifact. If no template applies, use the concise body structure. Do not replace the repository template with a generic plan body. When implementation starts, use [github-work-tracking](../github-work-tracking/SKILL.md) to record progress and evidence as each task is verified.
 
 ## Phase 3 — Create sub-issues
 
@@ -130,13 +145,14 @@ When work on one of these issues starts, use that skill's `start` event instead 
 
 ## PR handoff
 
-When the user later asks to create a GitHub PR or update its body, load [github-pull-request](../github-pull-request/SKILL.md). Pass the tracking hierarchy and the issues actually completed by the PR. That skill preserves the PR template and requires a separate `Fixed #number` entry for every completed bug issue or `Close #number` entry for every other completed issue. Never replace these with `Refs` or a single keyword followed by multiple issue numbers. Keep unfinished parent issues as references. Issue creation does not authorize PR creation.
+When the user later asks to create a GitHub PR or update its body, load [github-pull-request](../github-pull-request/SKILL.md). Pass the tracking hierarchy, layer order, exact base/head branch for each PR, associated issue for each layer, work-item checklist evidence, and issues fully completed by each PR. Use `gh-stack` to create a dependent branch chain and submit its PRs. Every PR must be linked to the Issue for its layer and the persisted relationship must be verified. Keep unfinished parent issues as references. Do not add a closing keyword to a PR that completes only one layer of a broader Issue. Issue creation does not authorize PR creation.
 
 ## Pitfalls
 
 - Running `gh` from outside the repo directory fails with "could not determine current branch" — always pass `--repo <owner>/<repo>` explicitly, especially in scripts.
 - `--parent` requires `gh` 2.6x+. Older versions need the REST fallback, which takes the issue's **database id** (`gh api repos/{owner}/{repo}/issues/{number} --jq .id`), not the issue number — see [references/gh-subissue-commands.md](references/gh-subissue-commands.md).
 - Issue types (`Task`/`Bug`/`Enhancement`/...) are defined at the organization level and may not exist on personal repos — check with `gh api orgs/<org>/issue-types` before passing `--type`, or fall back to labels only.
+- Do not combine a task checklist and acceptance criteria into one list. Task completion records implementation checkpoints. Automated and manual criteria record distinct verification evidence.
 - Never put raw URLs, IP addresses, or email addresses in issue bodies — use placeholders. Exceptions: links to issues within the same repository, and public, unauthenticated URLs actually referenced while designing the plan (e.g. a reference implementation cited in the plan).
 
 ## Reference

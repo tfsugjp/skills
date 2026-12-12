@@ -49,6 +49,7 @@ Start from [templates/plan-page.md](templates/plan-page.md). Include:
 - Title, with a language-switch link at the top: "日本語" targets the canonical `<slug>_ja` public URL on the English page, and "English" targets the canonical `<slug>` public URL on the Japanese page
 - Links to the tracking issue(s) — parent issue and its sub-issues (issue links are allowed; see the placeholder rule below for its exceptions)
 - Background, design, implementation phases, verification approach — drawn from the approved plan
+- A `PR stack` table that lists each non-empty review layer, its head branch, base branch, related Issue, dependency, and review/merge order. Keep source code with its corresponding tests. Put ADR/design changes and user documentation in their own layers when present. Treat skill definitions, executable configuration, and tests as implementation artifacts according to their role, even when their file extension is `.md` or `.yml`.
 - **Placeholder any URL, IP address, email address, or GUID**, per the team's documentation rules — with two exceptions: same-repo issue links, and public, unauthenticated website URLs that were actually referenced while designing the plan (e.g. a reference implementation or upstream doc the plan is modeled on). Anything else — internal/authenticated endpoints, private hosts, credentials-adjacent URLs — gets a placeholder.
 
 ## Phase 3 — Update the Home index
