@@ -14,11 +14,14 @@
 
 ## Repository and planning rules
 
-- When a Git remote exists, use the repository's marketplace skill to create an Azure Boards work item or GitHub issue as appropriate. Register a confirmed implementation plan in the Wiki; for GitHub, publish both English and Japanese plan pages.
-- Without a Git remote, do not create an issue or work item. Use a branch name of `prefix/description` without an issue number. The same issue-number omission applies when the remote is neither GitHub nor Azure DevOps.
+- When a GitHub or Azure DevOps remote exists, use the repository's marketplace skill to reuse or create the related Issue or Work Item. Register the approved implementation plan in the Wiki; for GitHub, publish both English and Japanese plan pages.
+- Without a GitHub or Azure DevOps remote, do not create an Issue, Work Item, or Wiki page unless requested. Use a branch name of `prefix/description` without an issue number. The same issue-number omission applies when the remote is another service.
 - When documentation contains scripts, provide both Bash (macOS/Linux) and PowerShell 7 examples; Azure examples use Azure CLI.
-- If `docs/task.md` exists, record completed work there and link the issue or work item so the user can verify it.
-- If implementation changes a requirement absent from the original `docs/task.md` or `docs/plan.md`, record the date, task, and reason in `docs/adr.md` after checking for contradictions with prior decisions. Split `adr.md` by phase when it exceeds 200 lines.
+- Unless the user explicitly requests it, do not create or update `task.md`. Keep the work checklist and acceptance criteria in the related Issue or Work Item. Existing `task.md` files may be read as context but are not the default progress record.
+- Separate the work checklist from acceptance criteria. Record automated and manual acceptance criteria in distinct sections, with a clear verification method and expected result for each. Leave unverified items unchecked and record why they remain unverified.
+- Complete, verify, commit, and record work one checklist item at a time. As a rule, create one commit per checklist item, including its source changes and corresponding tests. After completion, check the item and comment on the Issue or Work Item with the item identifier, commit ID, tests or checks run, results, and verified acceptance criteria. For verification without a file change, record the commit being verified and do not create an empty commit. Read the updated tracking record back to confirm it persisted.
+- Split pull requests by reviewable concern. Keep source code and its corresponding tests together, and place ADRs, design material, and other documentation in separate PRs. Omit layers with no changes. Use stacked PRs on GitHub. On Azure DevOps, target each child PR at its parent PR's source branch to express the dependency. Associate every PR with its related Issue or Work Item and verify the relationship. Do not close a tracking item while its scope or required child items remain incomplete.
+- If implementation changes an approved requirement, pause implementation and agree on the revised design first. Record design decisions and their rationale in the ADR according to the project-documentation skill. Keep progress and test-run history in the Issue or Work Item, not in the ADR. Split `adr.md` by phase when it exceeds 200 lines.
 
 ## Language profile
 
