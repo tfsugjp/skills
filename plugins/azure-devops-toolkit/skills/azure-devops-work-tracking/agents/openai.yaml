@@ -1,0 +1,4 @@
+interface:
+  display_name: "Azure DevOps Work Tracking"
+  short_description: "Record verified task and test progress"
+  default_prompt: "Use $azure-devops-work-tracking to record a completed task, commit, and verification result on an Azure Boards work item."
