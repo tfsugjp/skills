@@ -22,6 +22,24 @@ Azure DevOps、GitHub、.NET のパッケージメンテナンス、Relaypublish
 
 すべて MIT License で配布します。認証情報は含めず、MCP server も自動構成しません。Azure DevOps の認証と権限は利用者が設定してください。
 
+## 担当者と日程の提案
+
+GitHub Plan Issues と Azure Boards は、新規作成時に書き込みに使用する本人を
+確認して担当者に設定します。GitHub ではテンプレートの担当者も保持し、明示指定を
+優先します。Azure では実際の Azure DevOps セッションの Entra UPN を確認します。
+割り当てを確認できない場合は、作成前に確認します。
+
+選択した型で Start date と Target date を書き込める場合、時間、人日、日付を
+提案します。既定は平日8時間で、依存関係と既知の休暇を考慮します。承認された
+日付だけを設定し、Effort と Story Points は自動設定しません。
+
+GitHub はリポジトリ所有者の種別と型の pinned fields を確認します。組織設定と
+個人設定では API の取得先が異なります。他ユーザーの個人リポジトリでは、
+リポジトリ単位のメタデータを利用できます。入力と再取得の確認方法は
+[GitHub の作成プランナー](plugins/github-plan-wiki/skills/github-plan-issues/scripts/plan_creation.md)
+と [Azure Boards のプランナー](plugins/azure-devops-toolkit/skills/azure-devops-boards/scripts/plan_creation.md)
+を参照してください。
+
 ## Claude Code からインストール
 
 ```text

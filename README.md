@@ -22,6 +22,25 @@ Personal plugins for Azure DevOps, GitHub, .NET package maintenance, Relaypublis
 
 All plugins are distributed under the MIT License. The plugin bundles contain no credentials and do not configure an MCP server automatically. Azure DevOps authentication and permissions remain the responsibility of the user.
 
+## Assignment and scheduling
+
+GitHub Plan Issues and Azure Boards assign new records to the verified writing
+user. GitHub retains template assignees, and an explicit assignment takes
+precedence. Azure resolves the Entra UPN for the actual Azure DevOps session.
+If the identity cannot be assigned, the workflow asks before creating.
+
+When the selected type has writable Start date and Target date fields, the
+workflow proposes hours, person-days and dates for approval. It defaults to
+eight hours per weekday and accounts for dependencies and known leave. Only
+approved dates are written. Effort and Story Points are never set automatically.
+
+GitHub checks the repository owner and the type's pinned fields. Organization
+settings and personal settings have different API scopes. Repository-scoped
+metadata can be used for a collaborator's personal repository. See the
+[creation planner](plugins/github-plan-wiki/skills/github-plan-issues/scripts/plan_creation.md)
+and [Azure Boards planner](plugins/azure-devops-toolkit/skills/azure-devops-boards/scripts/plan_creation.md)
+for inputs and readback checks.
+
 ## Install from the Claude Code marketplace
 
 Add the repository as a marketplace, then install the plugin you need:
