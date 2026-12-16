@@ -36,7 +36,9 @@ approved dates are written. Effort and Story Points are never set automatically.
 
 GitHub checks the repository owner and the type's pinned fields. Organization
 settings and personal settings have different API scopes. Repository-scoped
-metadata can be used for a collaborator's personal repository. See the
+metadata can be used for a collaborator's personal repository. When API access
+cannot establish availability, the workflow checks the issue UI, including
+fields available through Add a field. See the
 [creation planner](plugins/github-plan-wiki/skills/github-plan-issues/scripts/plan_creation.md)
 and [Azure Boards planner](plugins/azure-devops-toolkit/skills/azure-devops-boards/scripts/plan_creation.md)
 for inputs and readback checks.

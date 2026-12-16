@@ -35,7 +35,8 @@ GitHub Plan Issues と Azure Boards は、新規作成時に書き込みに使�
 
 GitHub はリポジトリ所有者の種別と型の pinned fields を確認します。組織設定と
 個人設定では API の取得先が異なります。他ユーザーの個人リポジトリでは、
-リポジトリ単位のメタデータを利用できます。入力と再取得の確認方法は
+リポジトリ単位のメタデータを利用できます。API で確認できない場合は、Issue 画面で
+「Add a field」から追加できる項目も確認します。入力と再取得の確認方法は
 [GitHub の作成プランナー](plugins/github-plan-wiki/skills/github-plan-issues/scripts/plan_creation.md)
 と [Azure Boards のプランナー](plugins/azure-devops-toolkit/skills/azure-devops-boards/scripts/plan_creation.md)
 を参照してください。
