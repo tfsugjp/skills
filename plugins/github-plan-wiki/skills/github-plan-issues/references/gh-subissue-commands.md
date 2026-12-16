@@ -15,10 +15,10 @@ If `--parent` doesn't appear in the help output, use the REST fallback below.
 
 ```bash
 # Create parent
-gh issue create --repo <owner>/<repo> --title "..." --body-file body.md
+gh issue create --repo <owner>/<repo> --title "..." --body-file body.md --assignee "@me"
 
 # Create sub-issue directly under a parent
-gh issue create --repo <owner>/<repo> --parent <parent-number> --title "..." --body-file body.md
+gh issue create --repo <owner>/<repo> --parent <parent-number> --title "..." --body-file body.md --assignee "@me"
 
 # Link an existing issue as a child
 gh issue edit <child-number> --repo <owner>/<repo> --parent <parent-number>
@@ -33,6 +33,55 @@ gh issue edit <parent-number> --repo <owner>/<repo> --remove-sub-issue <child-nu
 # Read back the hierarchy
 gh issue view <parent-number> --repo <owner>/<repo> --json parent,subIssues,subIssuesSummary
 ```
+
+Verify the account with `gh api user --jq .login` before creating. Check
+assignment eligibility with `gh api repos/<owner>/<repo>/assignees/<login> --silent`.
+The examples use the verified current account. Preserve template assignees by
+including them in the assignment list, and use an explicitly requested assignee
+when provided. Read back each issue with `gh issue view <number> --repo <owner>/<repo> --json assignees`.
+
+## Approved issue dates
+
+Use the [repository type query](issue-type-fields.graphql) to inspect the owner
+and enabled issue types. The query returns each type's pinned fields, including
+date field names and database IDs. Replace the placeholders with the repository
+owner, name and local skill directory. The same command works in Bash and
+PowerShell 7.
+
+```text
+gh api graphql --paginate -F 'query=@<skill-dir>/references/issue-type-fields.graphql' -f owner=OWNER -f repo=REPO
+```
+
+The query uses `endCursor` and `pageInfo` for pagination. Check each page for
+GraphQL errors and confirm the selected type has both date fields. A missing
+or inaccessible type or field cannot be used for scheduling. Use the numeric
+`fullDatabaseId` values in the REST request.
+
+When the repository owner and selected issue type expose both writable date
+fields, use their resolved numeric field IDs. Save the approved values as
+`approved-fields.json`. The IDs and dates below are examples and must be
+replaced with the resolved IDs and approved dates.
+
+```json
+{
+  "issue_field_values": [
+    { "field_id": 123, "value": "2026-12-16" },
+    { "field_id": 456, "value": "2026-12-18" }
+  ]
+}
+```
+
+Run the same commands from Bash or PowerShell after substituting the issue
+number. POST adds values without replacing other issue fields. Compare the
+returned IDs and values with the approved file.
+
+```bash
+gh api repos/<owner>/<repo>/issues/<number>/issue-field-values --method POST --input approved-fields.json
+gh api repos/<owner>/<repo>/issues/<number>/issue-field-values
+```
+
+If the write fails or the values differ, retain the created issue number and
+report which fields remain unset before retrying the field update.
 
 ## REST fallback (`gh` without `--parent`, or direct API inspection)
 

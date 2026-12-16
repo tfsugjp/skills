@@ -1,0 +1,28 @@
+query IssueTypeFields($owner: String!, $repo: String!, $endCursor: String) {
+  repository(owner: $owner, name: $repo) {
+    owner {
+      __typename
+      login
+    }
+    issueTypes(first: 100, after: $endCursor) {
+      nodes {
+        id
+        name
+        isEnabled
+        pinnedFields {
+          __typename
+          ... on IssueFieldDate {
+            id
+            fullDatabaseId
+            name
+            dataType
+          }
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}

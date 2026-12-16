@@ -37,6 +37,18 @@ Turn an approved plan into a GitHub issue hierarchy with the `gh` CLI (2.6x+ for
 
 ## Phase 1 — Decide parent vs. sub-issues
 
+### Creation identity and scheduling
+
+Before proposing any new issue, resolve the writer with `gh api user` and the repository's `owner.type` and `owner.login` from `gh api repos/<owner>/<repo>`. Use the same authenticated host and credentials for creation. Check that the login can be assigned in this repository. Include it with the template's assignees for single, parent, and child issues. Honor an explicit user assignment. If identity or assignability cannot be confirmed, explain the failure and ask before creating.
+
+Resolve the enabled types and their pinned fields for the selected repository and type. For an organization, read `orgs/<org>/issue-types` and `orgs/<org>/issue-fields`. For a personal repository, use `user/issue-types` and `user/issue-fields` only when the authenticated login matches the owner. The `repos/<owner>/<repo>/issue-types` endpoint lists inherited enabled types for either owner. For a different personal owner, do not substitute the writer's settings. Use repository-scoped type metadata when available and report any inability to confirm field access. Distinguish a permission error from an empty field list. The personal endpoints may require `read:user` or the corresponding fine-grained permissions.
+
+Inspect the selected type's GraphQL `pinnedFields` through `repository.issueType(name: ...)` or paginated `repository.issueTypes`. Match the actual date fields named Start date and Target date case-insensitively and retain their IDs. Resolve ambiguous names before writing. Field existence alone does not establish that they are pinned or writable. Keep GitHub Projects fields separate. If both issue date fields are available for the type and writable, propose hours, person-days, dates, and assumptions for each issue. Otherwise explain what is unavailable and continue assignment.
+
+Prefer the approved plan, deadlines, and known availability. Default to eight hours per day, Monday through Friday, starting on the first available working day on or after creation. Include design, implementation, testing, review, and documentation as applicable. Respect dependencies, leave, and sequential work by the same assignee. Sum child hours once and use the earliest start and latest target for the parent. Use the [creation planner](scripts/plan_creation.md) for offline calculations.
+
+Include the proposed dates in the creation confirmation. Apply only dates explicitly approved for each issue, including any revisions. Never write effort or points automatically. Read back the assignees and approved dates. If a write fails or is ambiguous, inspect the created issue and report its ID and missing fields before retrying. Do not create a duplicate.
+
 Apply these rules in order:
 
 - **A single feature needing 2+ issues → always one parent issue + sub-issues.** Do not create independent flat issues that reference each other loosely; use real parent/child linkage.
@@ -55,9 +67,9 @@ Before every parent or child issue write, save the intended Markdown as a real U
 python3 "<skill-dir>/scripts/validate_body.py" "$body_file" || exit 1
 readback_file=$(mktemp)
 trap 'rm -f "$readback_file"' EXIT
-created_url=$(gh issue create --repo <owner>/<repo> --title "<title>" --body-file "$body_file")
+created_url=$(gh issue create --repo <owner>/<repo> --title "<title>" --body-file "$body_file" --assignee "@me")
 issue_number=${created_url##*/}
-gh issue view "$issue_number" --repo <owner>/<repo> --json body >"$readback_file"
+gh issue view "$issue_number" --repo <owner>/<repo> --json body,assignees >"$readback_file"
 python3 - "$body_file" "$readback_file" <<'PY'
 import json, pathlib, sys
 source = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
@@ -70,10 +82,10 @@ PY
 ```powershell
 python '<skill-dir>/scripts/validate_body.py' $bodyFile
 if ($LASTEXITCODE -ne 0) { throw 'Issue body validation failed.' }
-$createdUrl = gh issue create --repo '<owner>/<repo>' --title '<title>' --body-file $bodyFile
+$createdUrl = gh issue create --repo '<owner>/<repo>' --title '<title>' --body-file $bodyFile --assignee '@me'
 if ($LASTEXITCODE -ne 0) { throw 'Issue creation failed.' }
 $issueNumber = ($createdUrl.TrimEnd('/') -split '/')[-1]
-$readBack = gh issue view $issueNumber --repo '<owner>/<repo>' --json body | ConvertFrom-Json
+$readBack = gh issue view $issueNumber --repo '<owner>/<repo>' --json body,assignees | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'Issue readback failed.' }
 $source = [IO.File]::ReadAllText($bodyFile, [Text.Encoding]::UTF8)
 $normalize = { param($value) $value.Replace("`r`n", "`n") }
@@ -85,14 +97,15 @@ if ((& $normalize $source) -cne (& $normalize $readBack.body)) {
 When creating a body file in PowerShell, use `[IO.File]::WriteAllText($bodyFile, $body, [Text.UTF8Encoding]::new($false))`. Keep actual line breaks in `$body`; PowerShell single-quoted strings and Bash double-quoted strings do not expand `\\n` into a newline. In Bash, a quoted here-document or `printf '%s\n'` writes actual lines.
 
 ```bash
+gh api user --jq .login
 gh label list --repo <owner>/<repo>
-gh api orgs/<org>/issue-types --jq '.[].name'   # empty/404 on personal repos and some orgs — fall back to labels only
 ```
 
 ```bash
 gh issue create --repo <owner>/<repo> \
   --title "<feature title>" \
   --body-file <path-to-body.md> \
+  --assignee "@me" \
   --type Enhancement \
   --label enhancement
 ```
@@ -118,6 +131,7 @@ Each task gets a stable identifier and is small enough to implement, verify, and
 gh issue create --repo <owner>/<repo> --parent <parent-number> \
   --title "<task title>" \
   --body-file <path-to-body.md> \
+  --assignee "@me" \
   --type Task
 ```
 

@@ -240,13 +240,60 @@ The helper functions below implement the Markdown-first write with the HTML fall
         $item
     }
 
-Create a work item from a UTF-8 Markdown source file. For a Bug, the file must contain the `Repro steps`, `Expected vs actual`, `Root cause`, and `Fix approach` sections; `Write-WorkItemBody` rejects the body otherwise:
+Create a work item from a UTF-8 Markdown source file. Set `ADO_VERIFIED_UPN`
+to the verified assignment target for the identity used by the write. Use the
+approved date variables only when both date fields are writable for this type.
+For a Bug, the file must contain the `Repro steps`, `Expected vs actual`,
+`Root cause`, and `Fix approach` sections; `Write-WorkItemBody` rejects the
+body otherwise.
+
+    function Get-CreationFieldOperations {
+        if (-not $env:ADO_VERIFIED_UPN) { throw 'A verified assignment target is required.' }
+        @{ op = 'add'; path = '/fields/System.AssignedTo'; value = $env:ADO_VERIFIED_UPN }
+        $start = $env:ADO_APPROVED_START_DATE
+        $target = $env:ADO_APPROVED_TARGET_DATE
+        if ($start -or $target) {
+            if (-not $start -or -not $target) { throw 'Both approved dates are required.' }
+            $format = 'yyyy-MM-dd'
+            $culture = [Globalization.CultureInfo]::InvariantCulture
+            try {
+                $startDate = [datetime]::ParseExact($start, $format, $culture)
+                $targetDate = [datetime]::ParseExact($target, $format, $culture)
+            }
+            catch { throw 'Approved dates must use yyyy-MM-dd.' }
+            if ($targetDate -lt $startDate) { throw 'Target date precedes start date.' }
+            @{ op = 'add'; path = '/fields/Microsoft.VSTS.Scheduling.StartDate'; value = $start }
+            @{ op = 'add'; path = '/fields/Microsoft.VSTS.Scheduling.TargetDate'; value = $target }
+        }
+    }
+
+    function Assert-CreationFields($Item) {
+        $assigned = $Item.fields.'System.AssignedTo'
+        if ($assigned.uniqueName -ne $env:ADO_VERIFIED_UPN) {
+            throw "Work item $($Item.id) did not retain the verified assignment. Inspect it before retrying."
+        }
+        foreach ($name in 'StartDate', 'TargetDate') {
+            $expected = if ($name -eq 'StartDate') { $env:ADO_APPROVED_START_DATE } else { $env:ADO_APPROVED_TARGET_DATE }
+            if ($expected) {
+                $actual = $Item.fields."Microsoft.VSTS.Scheduling.$name"
+                if (-not $actual -or ([datetimeoffset]::Parse($actual)).ToString('yyyy-MM-dd') -ne $expected) {
+                    throw "Work item $($Item.id) has an unexpected $name. Check the stored date and time zone before correcting it."
+                }
+            }
+        }
+    }
 
     $type = $env:ADO_WORK_ITEM_TYPE
     $markdown = Read-MarkdownSource $env:ADO_WORK_ITEM_BODY_FILE
-    $created = Write-WorkItemBody -WorkItemType $type -Title $env:ADO_WORK_ITEM_TITLE -Markdown $markdown
+    $fields = @(Get-CreationFieldOperations)
+    $created = Write-WorkItemBody -WorkItemType $type -Title $env:ADO_WORK_ITEM_TITLE -Markdown $markdown -ExtraOperations $fields
+    Assert-CreationFields $created
     $created.id
     $created.multilineFieldsFormat
+
+Compare the returned date fields with the approved dates in the intended time
+zone. If any value is missing or different, retain the created ID and correct
+that item after checking the cause.
 
 Rewrite the body of an existing item (for example after the fix approach of a Bug is approved) with the same function and `-Id`. The function switches an HTML field to Markdown and rewrites it as a whole:
 
@@ -316,9 +363,24 @@ Use az boards directly from PowerShell only when all submitted fields are ASCII,
         $env:ADO_WORK_ITEM_TITLE -match '[^\x00-\x7F]') {
         throw 'Use the UTF-8 REST file flow for non-ASCII work item text.'
     }
-    $createdId = az boards work-item create --type $env:ADO_WORK_ITEM_TYPE --title $env:ADO_WORK_ITEM_TITLE --query id -o tsv
+    if (-not $env:ADO_VERIFIED_UPN -or $env:ADO_VERIFIED_UPN -match '[^\x00-\x7F]') {
+        throw 'Use the UTF-8 REST file flow for the verified assignment target.'
+    }
+    # Validate all approved fields before creating the item.
+    $fields = @(Get-CreationFieldOperations)
     $markdown = Read-MarkdownSource $env:ADO_WORK_ITEM_BODY_FILE
-    $created = Write-WorkItemBody -Id $createdId -WorkItemType $env:ADO_WORK_ITEM_TYPE -Markdown $markdown
+    Assert-MarkdownSource $markdown
+    if ($env:ADO_WORK_ITEM_TYPE -eq 'Bug') { Assert-BugSections $markdown }
+    $createdId = az boards work-item create --type $env:ADO_WORK_ITEM_TYPE --title $env:ADO_WORK_ITEM_TITLE --assigned-to $env:ADO_VERIFIED_UPN --query id -o tsv
+    if ($LASTEXITCODE -ne 0) { throw 'Work item creation failed. Check for an existing item before retrying.' }
+    if (-not $createdId) { throw 'No work item ID returned. Check for an existing item before retrying.' }
+    try {
+        $created = Write-WorkItemBody -Id $createdId -WorkItemType $env:ADO_WORK_ITEM_TYPE -Markdown $markdown -ExtraOperations $fields
+        Assert-CreationFields $created
+    }
+    catch {
+        throw "Work item $createdId already exists. Inspect and correct its fields before retrying. $_"
+    }
 
 Verify fields with Invoke-RestMethod rather than trusting captured human-readable az output. Azure CLI's MSI launcher uses Python isolated mode, which ignores PYTHONIOENCODING; redirected output can therefore use the Windows ANSI code page. chcp 65001 changes the console code page and does not repair redirected output. Neither behavior means that the server received corrupted data.
 
@@ -523,9 +585,42 @@ The following patterns are for Linux/macOS shells only. They must not be copied 
       echo "$id"
     }
 
-Create a work item, or rewrite the body of an existing one:
+Create a work item with the verified assignment target and, when both fields
+are writable, the approved dates. Supply the approved ISO dates together or
+leave both variables unset. The same inputs and verification rules apply as in
+the PowerShell example.
 
-    id=$(write_body "") || exit 1
+    [ -n "$ADO_VERIFIED_UPN" ] || { echo 'A verified assignment target is required.' >&2; exit 1; }
+    create_fields=$(jq -n --arg upn "$ADO_VERIFIED_UPN" \
+      '[{"op":"add","path":"/fields/System.AssignedTo","value":$upn}]') || exit 1
+    if [ -n "$ADO_APPROVED_START_DATE" ] || [ -n "$ADO_APPROVED_TARGET_DATE" ]; then
+      create_fields=$(python3 - "$create_fields" "$ADO_APPROVED_START_DATE" "$ADO_APPROVED_TARGET_DATE" <<'PY'
+    import datetime, json, sys
+    fields = json.loads(sys.argv[1])
+    start, target = sys.argv[2:4]
+    dates = [datetime.date.fromisoformat(value) for value in (start, target)]
+    if dates[0] > dates[1]:
+        raise SystemExit("Target date precedes start date.")
+    for name, value in (("StartDate", start), ("TargetDate", target)):
+        fields.append({"op": "add", "path": "/fields/Microsoft.VSTS.Scheduling." + name, "value": value})
+    print(json.dumps(fields))
+    PY
+    ) || exit 1
+    fi
+    id=$(write_body "" "$create_fields") || exit 1
+    jq -e --arg upn "$ADO_VERIFIED_UPN" '
+      .fields["System.AssignedTo"] | (if type == "object" then .uniqueName else . end) |
+      (. // "" | ascii_downcase) == ($upn | ascii_downcase)
+    ' "$tmp_dir/item.json" >/dev/null || {
+      echo "Work item $id did not retain the assignment. Inspect it before retrying." >&2; exit 1;
+    }
+
+Compare the returned date fields in the intended time zone with the approved
+dates. If they differ, retain the created ID and correct the existing item
+after checking the cause.
+
+Rewrite the body of an existing work item without changing its assignment:
+
     write_body "$ADO_WORK_ITEM_ID" >/dev/null || exit 1
 
 Wiki back-link. The function rewrites the `## Wiki` section in the Markdown source (taking the stored body when it is already Markdown), adds the `Hyperlink` relation only when it is missing, and verifies both. When the field is still HTML, the fallback in `write_body` renders the updated source:

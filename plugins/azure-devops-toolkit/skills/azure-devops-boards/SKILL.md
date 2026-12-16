@@ -145,6 +145,16 @@ When the fix approach for a Bug is approved, hand the Bug ID, title, related Fea
 
 ## MCP tools (preferred)
 
+### Identity and schedule before creation
+
+For every new item, resolve the identity used by the actual Azure DevOps writer. With the same credentials, read the organization's `_apis/connectionData` authenticated user, then resolve its storage key through Azure DevOps Graph descriptors and retrieve the user by descriptor. Check the user is an Entra identity and use its principal name as the UPN when confirmed. If needed, resolve its origin ID in the matching tenant through Microsoft Graph and read `userPrincipalName`. Microsoft Graph `/me` is useful only with a delegated session verified to be the same identity. An Azure CLI account can differ from MCP or PAT authentication. Confirm the UPN is assignable in the project. If identity or assignment cannot be verified, explain the problem and ask before creating. Honor an explicit user assignment.
+
+Set `System.AssignedTo` in the create operation for single items, parents, and children. Check the selected work item type's field list for `Microsoft.VSTS.Scheduling.StartDate` and `Microsoft.VSTS.Scheduling.TargetDate`. Check their field definitions for read-only status and applicable rules. If either is unavailable or cannot be written, report why and continue with assignment. Do not change process definitions.
+
+When both dates are available, propose hours, person-days, dates, and assumptions before creation. Prefer the approved plan, deadlines, and known availability. Default to eight hours per day, Monday through Friday, from the first available working day on or after creation. Include design, implementation, testing, review, and documentation as applicable. Respect dependencies and leave, serialize work for the same assignee, and sum child hours once with the earliest start and latest target for the parent. Use the [creation planner](scripts/plan_creation.md) for offline calculations.
+
+Write only dates approved for that item, including approved revisions. Do not set Effort or Story Points automatically. Read back assignment and dates. If a write fails or is ambiguous, inspect the created item and report its ID and missing fields before retrying. Do not create a duplicate.
+
 | Tool | Action | Purpose |
 |---|---|---|
 | `wit_work_item` | `get`, `get_batch`, `my`, `list_comments`, `list_revisions`, `list_for_iteration`, `get_type` | Read work items, comments, history, and type metadata |
@@ -209,9 +219,9 @@ Linking via REST is also a PATCH on `/relations/-`, e.g. relation type `System.L
 ## Common workflows
 
 ### Create → assign → track
-1. `wit_work_item` `get_type` to confirm required fields and the body field for the chosen type.
-2. `wit_work_item_write` `create` with title, the body field with `format: "Markdown"` (Repro Steps with the analysis sections for a Bug), area/iteration. Read it back and apply the format checks.
-3. `wit_work_item_write` `update` to set `System.AssignedTo` and priority.
+1. Use `get_type` to confirm the required fields, body field, and writable date fields. Resolve the writer and obtain approval for any proposed dates.
+2. Use `wit_work_item_write` `create` with the title, Markdown body, area/iteration, verified `System.AssignedTo`, and approved dates. Use Repro Steps with the analysis sections for a Bug.
+3. Read back the body, assignment, and dates. Set other requested fields such as priority when needed.
 4. `wit_work_item_link_write` `link` to attach parent/related items.
 5. For implementation tracking, create stable, independently verifiable task checklist entries and separate automated and manual acceptance criteria, following the progress-record format above. For a Feature-equivalent item, align child Tasks with implementation tasks where the process supports them. Do not create a separate task file by default.
 
