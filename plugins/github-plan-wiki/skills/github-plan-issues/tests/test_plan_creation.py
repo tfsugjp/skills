@@ -93,6 +93,12 @@ class CreationTests(unittest.TestCase):
         self.assertIsNotNone(planner.plan(data)["items"]["task"]["proposed_dates"])
         data["field_owner"] = {"type": "user", "login": "developer"}
         self.assertIsNone(planner.plan(data)["items"]["task"]["proposed_dates"])
+        data["field_source"] = "issue_ui"
+        self.assertIsNone(planner.plan(data)["items"]["task"]["proposed_dates"])
+        data["field_owner"] = {"type": "user", "login": "owner"}
+        self.assertIsNotNone(planner.plan(data)["items"]["task"]["proposed_dates"])
+        del data["items"][0]["issue_type"]
+        self.assertIsNone(planner.plan(data)["items"]["task"]["proposed_dates"])
         data = github()
         data["field_source"] = "user"
         self.assertIsNone(planner.plan(data)["items"]["task"]["proposed_dates"])

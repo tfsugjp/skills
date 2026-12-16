@@ -42,25 +42,43 @@ when provided. Read back each issue with `gh issue view <number> --repo <owner>/
 
 ## Approved issue dates
 
-Use the [repository type query](issue-type-fields.graphql) to inspect the owner
-and enabled issue types. The query returns each type's pinned fields, including
-date field names and database IDs. Replace the placeholders with the repository
-owner, name and local skill directory. The same command works in Bash and
-PowerShell 7.
+Inspect the repository owner's types first with the
+[owner query](issue-owner-type-fields.graphql). It handles both User and
+Organization owners. Then inspect the effective repository types with the
+[repository query](issue-type-fields.graphql). Each query returns pinned date
+fields and their database IDs when available. Replace the placeholders with the
+repository owner, name and local skill directory. The same commands work in
+Bash and PowerShell 7.
 
 ```text
+gh api graphql --paginate -F 'query=@<skill-dir>/references/issue-owner-type-fields.graphql' -f owner=OWNER -f repo=REPO
 gh api graphql --paginate -F 'query=@<skill-dir>/references/issue-type-fields.graphql' -f owner=OWNER -f repo=REPO
 ```
 
-The query uses `endCursor` and `pageInfo` for pagination. Check each page for
-GraphQL errors and confirm the selected type has both date fields. A missing
-or inaccessible type or field cannot be used for scheduling. Use the numeric
-`fullDatabaseId` values in the REST request.
+Both queries use `endCursor` and `pageInfo` for pagination. Check each page for
+GraphQL errors and confirm the selected type has both date fields. A 403 or an
+empty pinned-field list does not establish that the fields are absent. If the
+queries do not establish availability, inspect the repository's New issue form
+and the selected type in the UI. Open the form without submitting it. On an
+existing issue, also check Add a field for dates available for addition.
 
-When the repository owner and selected issue type expose both writable date
-fields, use their resolved numeric field IDs. Save the approved values as
+```text
+gh issue create --repo OWNER/REPO --web
+```
+
+If only the UI confirms both dates, include them in the proposal and wait for
+approval. After creating the approved issue, open it in the UI and set only the
+approved dates. Do not guess field IDs. Verify the saved dates in the UI.
+
+```text
+gh issue view NUMBER --repo OWNER/REPO --web
+```
+
+When both writable date fields have resolved numeric IDs, propose the schedule
+and wait for approval before writing any dates. Save the approved values as
 `approved-fields.json`. The IDs and dates below are examples and must be
-replaced with the resolved IDs and approved dates.
+replaced with the resolved `fullDatabaseId` values and approved dates. If the
+proposal is declined, leave the dates unset.
 
 ```json
 {

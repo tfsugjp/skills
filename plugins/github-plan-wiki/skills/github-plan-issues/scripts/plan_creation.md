@@ -14,6 +14,10 @@ the type. An explicit `field_source` is required. Set it to `repository` only af
 repository's issue type and pinned fields. This also works for a collaborator
 on another user's repository. For owner-scoped fields, use `organization` or
 `user` as the source. User-scoped fields must belong to the authenticated user.
+Use `issue_ui` when the target issue UI confirms the selected type and its
+editable fields, including fields available through Add a field. This source
+can be used when the owner API is denied or repository metadata omits pinned
+fields. Record the owner of the target repository in `field_owner`.
 For each item, set `issue_type` to the selected type and include only fields
 confirmed writable for that type. Project fields do not count. For Azure,
 supply the writable field reference names for the selected Work Item Type.

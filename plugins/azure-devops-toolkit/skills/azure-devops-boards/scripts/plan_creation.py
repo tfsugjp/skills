@@ -63,8 +63,8 @@ def github_scope_matches(data):
     if not owner["login"] or owner["login"].casefold() != fields["login"].casefold():
         return False
     source = data.get("field_source")
-    if source == "repository":
-        # The caller verified the repository's issueTypes.pinnedFields.
+    if source in ("repository", "issue_ui"):
+        # The caller verified the repository's selected issue type and fields.
         return True
     if source not in ("organization", "user"):
         return False
