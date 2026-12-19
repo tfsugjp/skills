@@ -786,13 +786,22 @@ az boards cannot switch a multiline field to Markdown and writes `--description`
 az boards work-item create \
   --title "Update SSO documentation" \
   --type Task \
-  --assigned-to user@example.com \
+  --assigned-to "${verified_upn:?Verify the writer UPN first}" \
   --description "Document the SSO login flow"
+
+# With approved dates, when both fields are writable for this work item type
+az boards work-item create \
+  --title "Update SSO documentation" \
+  --type Task \
+  --assigned-to "${verified_upn:?Verify the writer UPN first}" \
+  --fields "Microsoft.VSTS.Scheduling.StartDate=${approved_start_date:?Approval required}" \
+           "Microsoft.VSTS.Scheduling.TargetDate=${approved_target_date:?Approval required}"
 
 # With area and iteration
 az boards work-item create \
   --title "New feature" \
   --type "User Story" \
+  --assigned-to "${verified_upn:?Verify the writer UPN first}" \
   --area "Project\\Area1" \
   --iteration "Project\\Sprint 1"
 
@@ -800,17 +809,30 @@ az boards work-item create \
 az boards work-item create \
   --title "Task" \
   --type Task \
+  --assigned-to "${verified_upn:?Verify the writer UPN first}" \
   --fields "Priority=1" "Severity=2"
 
 # With discussion comment
 az boards work-item create \
   --title "Issue" \
   --type Bug \
+  --assigned-to "${verified_upn:?Verify the writer UPN first}" \
   --discussion "Initial investigation completed"
 
 # Open in browser after creation
-az boards work-item create --title "Bug" --type Bug --open
+az boards work-item create --title "Bug" --type Bug --assigned-to "${verified_upn:?Verify the writer UPN first}" --open
 ```
+
+Resolve `verified_upn` against the identity used by the Azure DevOps write
+before running these examples. Use the explicitly requested assignee when
+provided. Supply the date variables only after approval and after checking
+the work item type's fields. These commands illustrate alternative creations.
+Read the created item back and verify its assignment and any approved dates.
+Use the [Boards creation workflow](../azure-devops-boards/SKILL.md) for body
+formatting and identity verification. The pipeline and idempotent examples below
+assign the item only when `verified_upn` is set, so a build-failure item is still
+created when the pipeline identity is a service principal without a verified
+user. Set `verified_upn` to an explicitly requested assignee when one is given.
 
 ### Update Work Item
 
@@ -1725,6 +1747,7 @@ az repos pr create \
 az boards work-item create \
   --title "Build $BUILD_BUILDNUMBER failed" \
   --type bug \
+  ${verified_upn:+--assigned-to "$verified_upn"} \
   --org $SYSTEM_TEAMFOUNDATIONCOLLECTIONURI \
   --project $SYSTEM_TEAMPROJECT
 ```
@@ -2012,7 +2035,8 @@ if [[ "$RESULT" != "succeeded" ]]; then
 
   az boards work-item create \
     --title "Build $BUILD_NUMBER failed" \
-    --type Bug
+    --type Bug \
+    ${verified_upn:+--assigned-to "$verified_upn"}
   # Then write Repro Steps (run ID, result, build link) through MCP or REST,
   # as described in "Create Work Item" above.
 fi
@@ -2197,7 +2221,8 @@ create_work_item_if_new() {
 
   if [[ -z "$WI_ID" ]]; then
     echo "Creating work item: $title"
-    WI_ID=$(az boards work-item create --title "$title" --type "$type" --query "id" -o tsv)
+    WI_ID=$(az boards work-item create --title "$title" --type "$type" \
+      ${verified_upn:+--assigned-to "$verified_upn"} --query "id" -o tsv) || return 1
   else
     echo "Work item exists: $title (ID: $WI_ID)"
   fi

@@ -37,6 +37,20 @@ Turn an approved plan into a GitHub issue hierarchy with the `gh` CLI (2.6x+ for
 
 ## Phase 1 — Decide parent vs. sub-issues
 
+### Creation identity and scheduling
+
+Before proposing any new issue, resolve the writer with `gh api user` and the repository's `owner.type` and `owner.login` from `gh api repos/<owner>/<repo>`. Use the same authenticated host and credentials for creation. Check that the login can be assigned in this repository. Include it with the template's assignees for single, parent, and child issues. Honor an explicit user assignment. If identity or assignability cannot be confirmed, explain the failure and ask before creating.
+
+Resolve the enabled types and their pinned fields for the selected repository and type. Inspect the repository's owner type and login first. For an organization, read `orgs/<org>/issue-types` and `orgs/<org>/issue-fields`. For a personal repository, use `user/issue-types` and `user/issue-fields` only when the authenticated login matches the owner. The `repos/<owner>/<repo>/issue-types` endpoint lists inherited enabled types for either owner. For a different personal owner, do not substitute the writer's settings. The personal endpoints may require `read:user` or the corresponding fine-grained permissions.
+
+Inspect the selected type's GraphQL `pinnedFields` through the [owner query](references/issue-owner-type-fields.graphql). If owner access is denied, check [repository type metadata](references/issue-type-fields.graphql). An empty repository `pinnedFields` result can occur even when a personal issue shows pinned fields in the sidebar. In that case, verify the selected type and editable Start date and Target date fields in the target repository's issue creation UI or an existing issue's sidebar without changing it. Check **Add a field** for an available field that is not pinned. Record whether the field is pinned or available for addition. Report access errors and uncertainty. Never treat a denied query as proof that fields do not exist.
+
+Match date field names case-insensitively. Retain the resolved field IDs when available and resolve ambiguous names before writing. Field existence alone does not establish that they are pinned or writable. Keep GitHub Projects fields separate. If both issue date fields are available for the type and writable, propose hours, person-days, dates, and assumptions for each issue. When only the UI establishes the fields, a proposal is still possible. After approval, use the UI if the field IDs cannot be obtained. If availability or write access cannot be confirmed, explain the limitation and continue assignment.
+
+Prefer the approved plan, deadlines, and known availability. Default to eight hours per day, Monday through Friday, starting on the first available working day on or after creation. Include design, implementation, testing, review, and documentation as applicable. Respect dependencies, leave, and sequential work by the same assignee. Sum child hours once and use the earliest start and latest target for the parent. Use the [creation planner](scripts/plan_creation.md) for offline calculations.
+
+Include the proposed dates in the creation confirmation. Apply only dates explicitly approved for each issue, including any revisions. Never write effort or points automatically. Read back the assignees and approved dates. If a write fails or is ambiguous, inspect the created issue and report its ID and missing fields before retrying. Do not create a duplicate.
+
 Apply these rules in order:
 
 - **A single feature needing 2+ issues → always one parent issue + sub-issues.** Do not create independent flat issues that reference each other loosely; use real parent/child linkage.
@@ -55,44 +69,55 @@ Before every parent or child issue write, save the intended Markdown as a real U
 python3 "<skill-dir>/scripts/validate_body.py" "$body_file" || exit 1
 readback_file=$(mktemp)
 trap 'rm -f "$readback_file"' EXIT
-created_url=$(gh issue create --repo <owner>/<repo> --title "<title>" --body-file "$body_file")
+assignees="<login>[,<login>...]"   # template assignees + verified writer, or the explicit assignee
+created_url=$(gh issue create --repo <owner>/<repo> --title "<title>" --body-file "$body_file" --assignee "$assignees")
 issue_number=${created_url##*/}
-gh issue view "$issue_number" --repo <owner>/<repo> --json body >"$readback_file"
-python3 - "$body_file" "$readback_file" <<'PY'
+gh issue view "$issue_number" --repo <owner>/<repo> --json body,assignees >"$readback_file"
+python3 - "$body_file" "$readback_file" "$assignees" <<'PY'
 import json, pathlib, sys
 source = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-stored = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))["body"]
-if source.replace("\r\n", "\n") != stored.replace("\r\n", "\n"):
+issue = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
+if source.replace("\r\n", "\n") != issue["body"].replace("\r\n", "\n"):
     raise SystemExit("Issue body readback differs from the submitted file")
+planned = {value.strip().casefold() for value in sys.argv[3].split(",") if value.strip()}
+if planned != {value["login"].casefold() for value in issue["assignees"]}:
+    raise SystemExit("Issue assignees differ from the planned list")
 PY
 ```
 
 ```powershell
 python '<skill-dir>/scripts/validate_body.py' $bodyFile
 if ($LASTEXITCODE -ne 0) { throw 'Issue body validation failed.' }
-$createdUrl = gh issue create --repo '<owner>/<repo>' --title '<title>' --body-file $bodyFile
+$assignees = @('<login>')   # template assignees + verified writer, or the explicit assignee
+$createdUrl = gh issue create --repo '<owner>/<repo>' --title '<title>' --body-file $bodyFile --assignee ($assignees -join ',')
 if ($LASTEXITCODE -ne 0) { throw 'Issue creation failed.' }
 $issueNumber = ($createdUrl.TrimEnd('/') -split '/')[-1]
-$readBack = gh issue view $issueNumber --repo '<owner>/<repo>' --json body | ConvertFrom-Json
+$readBack = gh issue view $issueNumber --repo '<owner>/<repo>' --json body,assignees | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'Issue readback failed.' }
 $source = [IO.File]::ReadAllText($bodyFile, [Text.Encoding]::UTF8)
 $normalize = { param($value) $value.Replace("`r`n", "`n") }
 if ((& $normalize $source) -cne (& $normalize $readBack.body)) {
     throw 'Issue body readback differs from the submitted file.'
 }
+$actualAssignees = @($readBack.assignees.login | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object)
+$plannedAssignees = @($assignees | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object -Unique)
+if (($actualAssignees -join ',') -cne ($plannedAssignees -join ',')) {
+    throw 'Issue assignees differ from the planned list.'
+}
 ```
 
 When creating a body file in PowerShell, use `[IO.File]::WriteAllText($bodyFile, $body, [Text.UTF8Encoding]::new($false))`. Keep actual line breaks in `$body`; PowerShell single-quoted strings and Bash double-quoted strings do not expand `\\n` into a newline. In Bash, a quoted here-document or `printf '%s\n'` writes actual lines.
 
 ```bash
+gh api user --jq .login
 gh label list --repo <owner>/<repo>
-gh api orgs/<org>/issue-types --jq '.[].name'   # empty/404 on personal repos and some orgs — fall back to labels only
 ```
 
 ```bash
 gh issue create --repo <owner>/<repo> \
   --title "<feature title>" \
   --body-file <path-to-body.md> \
+  --assignee "<login>[,<login>...]" \
   --type Enhancement \
   --label enhancement
 ```
@@ -118,6 +143,7 @@ Each task gets a stable identifier and is small enough to implement, verify, and
 gh issue create --repo <owner>/<repo> --parent <parent-number> \
   --title "<task title>" \
   --body-file <path-to-body.md> \
+  --assignee "<login>[,<login>...]" \
   --type Task
 ```
 
@@ -151,7 +177,7 @@ When the user later asks to create a GitHub PR or update its body, load [github-
 
 - Running `gh` from outside the repo directory fails with "could not determine current branch" — always pass `--repo <owner>/<repo>` explicitly, especially in scripts.
 - `--parent` requires `gh` 2.6x+. Older versions need the REST fallback, which takes the issue's **database id** (`gh api repos/{owner}/{repo}/issues/{number} --jq .id`), not the issue number — see [references/gh-subissue-commands.md](references/gh-subissue-commands.md).
-- Issue types (`Task`/`Bug`/`Enhancement`/...) are defined at the organization level and may not exist on personal repos — check with `gh api orgs/<org>/issue-types` before passing `--type`, or fall back to labels only.
+- Issue types are defined by the repository's organization or personal owner. Check the appropriate owner or repository endpoint before passing `--type`. If access is denied, verify the available types in the repository UI before falling back to labels.
 - Do not combine a task checklist and acceptance criteria into one list. Task completion records implementation checkpoints. Automated and manual criteria record distinct verification evidence.
 - Never put raw URLs, IP addresses, or email addresses in issue bodies — use placeholders. Exceptions: links to issues within the same repository, and public, unauthenticated URLs actually referenced while designing the plan (e.g. a reference implementation cited in the plan).
 

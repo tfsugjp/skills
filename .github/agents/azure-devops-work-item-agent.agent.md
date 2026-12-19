@@ -79,9 +79,9 @@ If the Wiki write unexpectedly fails after creation, keep the Work Item, report 
 
 ## Assignee and date rules
 
-- Assign tasks to the current user’s UPN when it can be resolved.
-- If the current user cannot be resolved, leave **Assigned To** blank.
-- If a due date is required, default it to two weeks from today.
+- For every new item, resolve the actual writer's Entra UPN and verify project assignability using the Boards skill. Set `System.AssignedTo` during creation. Honor an explicit assignment. If identity or assignment cannot be verified, explain and ask before creating.
+- Check the selected type for writable Start Date and Target Date fields. When both exist, propose hours, person-days, dates, and assumptions using the Boards skill's calendar and dependency rules. Set only approved dates and verify them after creation.
+- When either field is unavailable, explain and continue with assignment. Do not invent a due date or set Effort or Story Points automatically.
 
 ## Creation order
 
@@ -91,7 +91,7 @@ If the Wiki write unexpectedly fails after creation, keep the Work Item, report 
 4. Create the requirement item.
 5. Create tasks underneath it.
 6. Create bugs for defects and link them to the relevant task.
-7. Set iteration, assignee, due date, and any other required fields.
+7. Set iteration, the verified assignee, approved dates, and other required fields during creation. Read back the created item.
 8. Complete the azure-devops-wiki handoff and read-back verification before reporting a gated item as successful.
 
 ## Windows execution
