@@ -69,22 +69,27 @@ Before every parent or child issue write, save the intended Markdown as a real U
 python3 "<skill-dir>/scripts/validate_body.py" "$body_file" || exit 1
 readback_file=$(mktemp)
 trap 'rm -f "$readback_file"' EXIT
-created_url=$(gh issue create --repo <owner>/<repo> --title "<title>" --body-file "$body_file" --assignee "@me")
+assignees="<login>[,<login>...]"   # template assignees + verified writer, or the explicit assignee
+created_url=$(gh issue create --repo <owner>/<repo> --title "<title>" --body-file "$body_file" --assignee "$assignees")
 issue_number=${created_url##*/}
 gh issue view "$issue_number" --repo <owner>/<repo> --json body,assignees >"$readback_file"
-python3 - "$body_file" "$readback_file" <<'PY'
+python3 - "$body_file" "$readback_file" "$assignees" <<'PY'
 import json, pathlib, sys
 source = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-stored = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))["body"]
-if source.replace("\r\n", "\n") != stored.replace("\r\n", "\n"):
+issue = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
+if source.replace("\r\n", "\n") != issue["body"].replace("\r\n", "\n"):
     raise SystemExit("Issue body readback differs from the submitted file")
+planned = {value.strip().casefold() for value in sys.argv[3].split(",") if value.strip()}
+if planned != {value["login"].casefold() for value in issue["assignees"]}:
+    raise SystemExit("Issue assignees differ from the planned list")
 PY
 ```
 
 ```powershell
 python '<skill-dir>/scripts/validate_body.py' $bodyFile
 if ($LASTEXITCODE -ne 0) { throw 'Issue body validation failed.' }
-$createdUrl = gh issue create --repo '<owner>/<repo>' --title '<title>' --body-file $bodyFile --assignee '@me'
+$assignees = @('<login>')   # template assignees + verified writer, or the explicit assignee
+$createdUrl = gh issue create --repo '<owner>/<repo>' --title '<title>' --body-file $bodyFile --assignee ($assignees -join ',')
 if ($LASTEXITCODE -ne 0) { throw 'Issue creation failed.' }
 $issueNumber = ($createdUrl.TrimEnd('/') -split '/')[-1]
 $readBack = gh issue view $issueNumber --repo '<owner>/<repo>' --json body,assignees | ConvertFrom-Json
@@ -93,6 +98,11 @@ $source = [IO.File]::ReadAllText($bodyFile, [Text.Encoding]::UTF8)
 $normalize = { param($value) $value.Replace("`r`n", "`n") }
 if ((& $normalize $source) -cne (& $normalize $readBack.body)) {
     throw 'Issue body readback differs from the submitted file.'
+}
+$actualAssignees = @($readBack.assignees.login | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object)
+$plannedAssignees = @($assignees | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object -Unique)
+if (($actualAssignees -join ',') -cne ($plannedAssignees -join ',')) {
+    throw 'Issue assignees differ from the planned list.'
 }
 ```
 
@@ -107,7 +117,7 @@ gh label list --repo <owner>/<repo>
 gh issue create --repo <owner>/<repo> \
   --title "<feature title>" \
   --body-file <path-to-body.md> \
-  --assignee "@me" \
+  --assignee "<login>[,<login>...]" \
   --type Enhancement \
   --label enhancement
 ```
@@ -133,7 +143,7 @@ Each task gets a stable identifier and is small enough to implement, verify, and
 gh issue create --repo <owner>/<repo> --parent <parent-number> \
   --title "<task title>" \
   --body-file <path-to-body.md> \
-  --assignee "@me" \
+  --assignee "<login>[,<login>...]" \
   --type Task
 ```
 

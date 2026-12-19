@@ -2,7 +2,7 @@
 """Plan assignments and approved dates from verified, offline service metadata."""
 
 import argparse
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -213,10 +213,35 @@ def plan(data):
             first, last = parse_date(approved["start"]), parse_date(approved["target"])
             if first < start or last < first:
                 raise ValueError(f"{item_id}: approved dates are out of order.")
+            for label, day in (("start", first), ("target", last)):
+                if day.weekday() >= 5 or day in holidays:
+                    warnings[item_id].append(f"Approved {label} {day.isoformat()} is not a working day.")
+            for dep in sorted({d for leaf in leaves[item_id] for d in dependencies[leaf]}):
+                given = approvals.get(dep)
+                if isinstance(given, dict) and isinstance(given.get("target"), str):
+                    dep_target = parse_date(given["target"])
+                else:
+                    dep_target = workday(int(-(-positions[dep][1] // capacity)) - 1)
+                if first < dep_target:
+                    warnings[item_id].append(
+                        f"Approved start {first.isoformat()} precedes the target of dependency {dep} ({dep_target.isoformat()}).")
         output[item_id] = {"assignees": assignees[item_id], "hours": float(effort),
                            "days": float(effort / capacity), "proposed_dates": proposal,
                            "write_dates": approved, "warnings": warnings[item_id]}
     return {"items": output}
+
+
+def utc_date(value):
+    """Reduce an ISO date or timestamp to its UTC calendar date; other values pass through."""
+    if not isinstance(value, str):
+        return value
+    try:
+        stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return value
+    if stamp.tzinfo is not None:
+        stamp = stamp.astimezone(timezone.utc)
+    return stamp.date().isoformat()
 
 
 def compare(result, readback):
@@ -234,7 +259,7 @@ def compare(result, readback):
         elif {value.casefold() for value in actual} != {value.casefold() for value in item["assignees"]}:
             errors.append(f"{item_id}: assignees differ.")
         for key, value in (item["write_dates"] or {}).items():
-            if observed.get(key) != value:
+            if utc_date(observed.get(key)) != value:
                 errors.append(f"{item_id}: {key} differs.")
         if item["write_dates"] is None:
             for key in ("start", "target"):

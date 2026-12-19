@@ -786,7 +786,8 @@ az boards cannot switch a multiline field to Markdown and writes `--description`
 az boards work-item create \
   --title "Update SSO documentation" \
   --type Task \
-  --assigned-to "${verified_upn:?Verify the writer UPN first}"
+  --assigned-to "${verified_upn:?Verify the writer UPN first}" \
+  --description "Document the SSO login flow"
 
 # With approved dates, when both fields are writable for this work item type
 az boards work-item create \
@@ -829,8 +830,9 @@ the work item type's fields. These commands illustrate alternative creations.
 Read the created item back and verify its assignment and any approved dates.
 Use the [Boards creation workflow](../azure-devops-boards/SKILL.md) for body
 formatting and identity verification. The pipeline and idempotent examples below
-also require `verified_upn`. If the write uses a service principal without a
-verified user, resolve an explicitly requested assignee before creating an item.
+assign the item only when `verified_upn` is set, so a build-failure item is still
+created when the pipeline identity is a service principal without a verified
+user. Set `verified_upn` to an explicitly requested assignee when one is given.
 
 ### Update Work Item
 
@@ -1745,7 +1747,7 @@ az repos pr create \
 az boards work-item create \
   --title "Build $BUILD_BUILDNUMBER failed" \
   --type bug \
-  --assigned-to "${verified_upn:?Verify the writer UPN first}" \
+  ${verified_upn:+--assigned-to "$verified_upn"} \
   --org $SYSTEM_TEAMFOUNDATIONCOLLECTIONURI \
   --project $SYSTEM_TEAMPROJECT
 ```
@@ -2034,7 +2036,7 @@ if [[ "$RESULT" != "succeeded" ]]; then
   az boards work-item create \
     --title "Build $BUILD_NUMBER failed" \
     --type Bug \
-    --assigned-to "${verified_upn:?Verify the writer UPN first}"
+    ${verified_upn:+--assigned-to "$verified_upn"}
   # Then write Repro Steps (run ID, result, build link) through MCP or REST,
   # as described in "Create Work Item" above.
 fi
@@ -2220,7 +2222,7 @@ create_work_item_if_new() {
   if [[ -z "$WI_ID" ]]; then
     echo "Creating work item: $title"
     WI_ID=$(az boards work-item create --title "$title" --type "$type" \
-      --assigned-to "${verified_upn:?Verify the writer UPN first}" --query "id" -o tsv) || return 1
+      ${verified_upn:+--assigned-to "$verified_upn"} --query "id" -o tsv) || return 1
   else
     echo "Work item exists: $title (ID: $WI_ID)"
   fi

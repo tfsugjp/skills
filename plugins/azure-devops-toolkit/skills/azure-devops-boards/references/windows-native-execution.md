@@ -276,7 +276,11 @@ body otherwise.
             $expected = if ($name -eq 'StartDate') { $env:ADO_APPROVED_START_DATE } else { $env:ADO_APPROVED_TARGET_DATE }
             if ($expected) {
                 $actual = $Item.fields."Microsoft.VSTS.Scheduling.$name"
-                if (-not $actual -or ([datetimeoffset]::Parse($actual)).ToString('yyyy-MM-dd') -ne $expected) {
+                # Azure DevOps stores the approved date as UTC midnight. Compare the UTC date.
+                $actualDate = if (-not $actual) { $null }
+                    elseif ($actual -is [datetime]) { $actual.ToUniversalTime().ToString('yyyy-MM-dd') }
+                    else { [datetimeoffset]::Parse($actual, [Globalization.CultureInfo]::InvariantCulture).UtcDateTime.ToString('yyyy-MM-dd') }
+                if ($actualDate -ne $expected) {
                     throw "Work item $($Item.id) has an unexpected $name. Check the stored date and time zone before correcting it."
                 }
             }
@@ -291,8 +295,8 @@ body otherwise.
     $created.id
     $created.multilineFieldsFormat
 
-Compare the returned date fields with the approved dates in the intended time
-zone. If any value is missing or different, retain the created ID and correct
+Approved dates are calendar dates written as UTC midnight and compared by their
+UTC date, so the check does not depend on the local time zone. If any value is missing or different, retain the created ID and correct
 that item after checking the cause.
 
 Rewrite the body of an existing item (for example after the fix approach of a Bug is approved) with the same function and `-Id`. The function switches an HTML field to Markdown and rewrites it as a whole:

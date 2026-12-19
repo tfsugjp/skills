@@ -15,10 +15,10 @@ If `--parent` doesn't appear in the help output, use the REST fallback below.
 
 ```bash
 # Create parent
-gh issue create --repo <owner>/<repo> --title "..." --body-file body.md --assignee "@me"
+gh issue create --repo <owner>/<repo> --title "..." --body-file body.md --assignee "<login>[,<login>...]"
 
 # Create sub-issue directly under a parent
-gh issue create --repo <owner>/<repo> --parent <parent-number> --title "..." --body-file body.md --assignee "@me"
+gh issue create --repo <owner>/<repo> --parent <parent-number> --title "..." --body-file body.md --assignee "<login>[,<login>...]"
 
 # Link an existing issue as a child
 gh issue edit <child-number> --repo <owner>/<repo> --parent <parent-number>

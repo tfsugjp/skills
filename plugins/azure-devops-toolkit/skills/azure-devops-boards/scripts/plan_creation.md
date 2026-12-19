@@ -78,7 +78,11 @@ input order subject to dependencies, using weekdays, the supplied holidays and
 eight hours per day by default. Supply the first available date as `start` and
 use the existing plan to choose hours and availability. An explicit
 `assigned_to` overrides the default when `assigned_to_verified` is true.
-GitHub template assignees are retained when the default is used.
+GitHub template assignees are retained when the default is used. Only
+`assigned_to` (or, by default, the verified writer) determines capacity.
+Template assignees are listed on the issue but are not scheduled separately.
+Approved dates that fall on a non-working day, or start before a dependency's
+target, are accepted but reported in `warnings`.
 
 Review `hours`, `days`, `proposed_dates` and warnings with the user before
 creation. Add an `approved` object mapping item IDs to the exact approved
@@ -91,7 +95,8 @@ assignees using the service's supported operations.
 After creation, normalize the service readback into a JSON object keyed by the
 same local IDs. Each value contains `assignees` as an array and any written
 `start` and `target` as date strings. Include dates returned by the service even
-when none were approved, so the comparison can report them.
+when none were approved, so the comparison can report them. Dates may be
+`YYYY-MM-DD` or an ISO timestamp; the comparison uses the UTC calendar date.
 
 Bash
 
