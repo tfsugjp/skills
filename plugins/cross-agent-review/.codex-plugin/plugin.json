@@ -11,7 +11,7 @@
     "longDescription": "Request a read-only review from Codex or Claude Code before creating a pull request.",
     "developerName": "Team Foundation Users Japan",
     "category": "Developer Tools",
-    "capabilities": ["Interactive", "Write"],
+    "capabilities": ["Read"],
     "defaultPrompt": ["Review the PR diff with the other agent using $cross-agent-review."]
   }
 }

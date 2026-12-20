@@ -7,6 +7,8 @@ from collections.abc import Mapping
 
 def select_reviewer(environment: Mapping[str, str]) -> str:
     """Return the reviewer name, or raise ValueError when identity is uncertain."""
+    if environment.get("CROSS_AGENT_REVIEW_MODE", "").strip() == "1":
+        raise ValueError("Nested reviews are disabled in a review session.")
     if environment.get("DOTFILES_CODEX_FROM_CLAUDE", "").strip() == "1":
         raise ValueError("Nested reviews are disabled for Codex started by Claude.")
 
