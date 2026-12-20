@@ -1,0 +1,8 @@
+{
+  "name": "cross-agent-review",
+  "version": "0.1.0",
+  "description": "Request read-only reviews from the other agent before creating a pull request.",
+  "author": { "name": "Team Foundation Users Japan" },
+  "license": "MIT",
+  "skills": "./skills/"
+}

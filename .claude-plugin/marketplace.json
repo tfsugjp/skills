@@ -9,6 +9,15 @@
   },
   "plugins": [
     {
+      "name": "cross-agent-review",
+      "description": "Request read-only reviews from the other agent before creating a pull request.",
+      "version": "0.1.0",
+      "source": "./plugins/cross-agent-review",
+      "license": "MIT",
+      "keywords": ["review", "codex", "claude"],
+      "category": "Developer Tools"
+    },
+    {
       "name": "azure-devops-toolkit",
       "description": "Azure DevOps skills and agents for Boards, Repos, Pipelines, Artifacts, Test Plans, Wikis, and Advanced Security.",
       "version": "0.5.0",

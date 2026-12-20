@@ -1,0 +1,17 @@
+{
+  "name": "cross-agent-review",
+  "version": "0.1.0",
+  "description": "Request read-only reviews from the other agent before creating a pull request.",
+  "author": { "name": "Team Foundation Users Japan" },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Cross-agent Review",
+    "shortDescription": "Review pull requests with the other agent",
+    "longDescription": "Request a read-only review from Codex or Claude Code before creating a pull request.",
+    "developerName": "Team Foundation Users Japan",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Write"],
+    "defaultPrompt": ["Review the PR diff with the other agent using $cross-agent-review."]
+  }
+}
