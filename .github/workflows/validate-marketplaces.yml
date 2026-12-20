@@ -57,3 +57,26 @@ jobs:
       - name: Reproduce cmd.exe argument loss and verify safe patterns
         shell: pwsh
         run: ./plugins/windows-shell-safety/skills/windows-shell-safety/tests/Invoke-WindowsRepro.ps1
+
+  pester:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install Pester
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Install-Module -Name Pester -RequiredVersion 6.3.0 -Scope CurrentUser -Repository PSGallery -Force -AllowClobber
+
+      - name: Run cross-agent review Pester tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module Pester -RequiredVersion 6.3.0 -Force
+          Invoke-Pester -Path ./plugins/cross-agent-review/skills/cross-agent-review/tests/select_reviewer.Tests.ps1 -CI
