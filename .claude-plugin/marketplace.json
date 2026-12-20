@@ -20,7 +20,7 @@
     {
       "name": "azure-devops-toolkit",
       "description": "Azure DevOps skills and agents for Boards, Repos, Pipelines, Artifacts, Test Plans, Wikis, and Advanced Security.",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "source": "./plugins/azure-devops-toolkit",
       "license": "MIT",
       "keywords": [
@@ -61,7 +61,7 @@
     {
       "name": "github-plan-wiki",
       "description": "Create template-aware GitHub issues and pull requests with per-issue closing keywords, keep issue planning statuses in sync across parent and sub-issues, and publish approved plans to the GitHub wiki in English and Japanese.",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "source": "./plugins/github-plan-wiki",
       "license": "MIT",
       "keywords": [

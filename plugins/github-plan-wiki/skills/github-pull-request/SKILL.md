@@ -14,6 +14,10 @@ Use the repository's existing GitHub tooling and authorization. Apply these requ
 - Select the PR template matching the change. Preserve its sections, required fields, checklist wording, and title conventions; fill fields from evidence and leave unverified checks unchecked. CLI `--body-file` and connector bodies do not automatically apply templates: render the selected template into the submitted file yourself. For a body update, preserve existing useful content and completed template fields.
 - If creating a tracking Issue is also authorized, use [github-plan-issues](../github-plan-issues/SKILL.md) and follow the repository's Issue template or form. Do not create extra issues merely to satisfy this skill.
 
+## Review before any PR creation
+
+Before each new PR creation, invoke the `cross-agent-review` skill for the actual base-to-head diff. Wait for the other agent's read-only review, evaluate findings, and verify any fixes before submitting. Record the outcome in the PR verification section. If the skill or reviewer is unavailable, or the review fails, report the reason and ask the user how to proceed. For a description-only update, repeat the review only if the source diff changed.
+
 ## Build and submit a stacked PR set
 
 For implementation work, use stacked PRs to keep each review focused. Read [github-plan-issues](../github-plan-issues/SKILL.md) and [github-wiki-plan](../github-wiki-plan/SKILL.md) for the approved layer plan. The normal order is ADR/design, source code with corresponding tests, then user-facing and other documentation. Omit empty layers. Split a large implementation further by dependency. Classify a file by its purpose, so a skill definition, test fixture, or executable configuration that implements or verifies behavior stays with the implementation layer even when it is Markdown or YAML.

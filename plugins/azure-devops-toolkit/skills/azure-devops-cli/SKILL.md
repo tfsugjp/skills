@@ -219,6 +219,8 @@ az repos import create \
 
 ## Pull Requests
 
+Before any PR creation through the CLI, run the `cross-agent-review` skill on the target-to-source diff. Wait for the read-only review, evaluate findings and verify fixes. Record the result in the PR description. If the reviewer is unavailable or fails, report the reason and ask the user how to proceed.
+
 ### Create Pull Request
 
 ```bash
